@@ -1627,6 +1627,14 @@ S-062, S-064 (with TCC's half, hub #217 SKL-056), S-065, S-066. When he says to 
 four assessment lines, and nothing is built before his `ok` on that task. Resume: `hub/bin/role skill --resume
 6b9c70d1-4094-4337-a1fd-23976307dfc2`.
 
+## S-139 · JL Audio VX700/5: profile and a read-only `.vx5proj` reader, an urgent patch v3.3.4 (hub #351)
+
+**Status**: open 2026-12-07 · plan only, `docs/PLAN-v3.3.4.md`; the Arbiter's OK on the task as urgent, its own patch; the build starts on his word, the PR's CI only on his OK
+
+hub #351 (RES-028, from research). The Arbiter's answers to its asks are in the plan: defaults instead of open
+questions, ask and offer a measurement on a mismatch; no licence line on the author's description and samples;
+credit in English to Konstantin; never write a `.vx5proj`.
+
 ## S-138 · Tell the contributor of #214 it shipped in v3.3.2, and close #214
 
 **Status**: done 2026-11-22 · `gh issue view 214 --json state,comments` → CLOSED, the reply https://github.com/ayukhno/autosound-tuning-skill/issues/214#issuecomment-7078761546 (on the Arbiter's OK) · was: the reply drafted, pointing at v3.3.3; it goes out, and #214 closes, only with the Arbiter's OK (outward text, hub #345 RES-026)
