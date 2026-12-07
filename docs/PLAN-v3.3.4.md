@@ -58,3 +58,17 @@ one task review + one final review. Locally only the changed modules' selftests,
 - Then `git merge --ff-only`, push `main`, `./scripts/tag-check.sh v3.3.4`, `git tag -s v3.3.4 -m v3.3.4`, push the
   tag; after `engine-binaries`, `gh release edit v3.3.4 --prerelease=false --latest`, the credit in the notes.
 - hub #351 closed on the bus after the tag, with the command that shows the reader in the release.
+
+## Fable's review of this plan (2026-12-07) — to fold in before the build
+
+Verdict: the approach holds; items 1-4 need a revision first. Scratch scripts: `/private/tmp/claude-502/s/979338628426/scratchpad/rev/`.
+
+1. **Which preset is read** is unspecified: a `.vx5proj` holds 6 presets + Valet, `.pct6`/`.PR15` one; TCC passes only FILE and `--preset` (`tcc/src/autosound_tcc/core/dsp_file.py:323-329, 430-437`). A wrong pick banks another preset. Needs a rule (slot's configuration name = file `Name`, else a refusal listing the names; never `Is_Current`), maybe an option, a CONTRACT addition, maybe a TCC ticket. **The Arbiter's decision.**
+2. **Channel mapping**: a table row_id ↔ `(Class, Local_Index)` (nine outputs; base, groups), an open question if TüN's labels are unknown, a selftest that a slot reaches `analog 3`.
+3. **Delay constants**: distances are whole samples × 9/64 inch (342.9 m/s, not 343): geometric samples = round(inches × 64/9); total = `Extra_Delay`×96 + (Nmax − Nown); limit 1940 samples (20.2083 ms). Arrow step 10 samples, held step 1/96 ms. Level not on 0.5 dB (−18.6, −14.4). Tolerance ≥ half a sample. Off-grid delay = a flag, not a refusal (the structure sample has two).
+4. **Low shelf live in the fixture** (`Low_Shelf="1"`, band 0, −8 and −12 dB): treat as unconfirmed default. Pair EQ by type and frequency, never by index; `Freq=0`/`Q=0` bands, `Enabled="0"`, stale all-pass, an output with no mixer input.
+5. **Item 1 incomplete**: cut also the description's lines 3-4 (licence), 7-9, 14-17, 66-70 and 174-190 (write content); not "byte for byte"; place it beside the reader, not in `knowledge/dsp/` (intake reads that shelf as instruction); JL lines written fresh, not copied from Mosconi's (which carry CC BY-SA).
+6. **Seam pieces unnamed**: `readers.py` two-reader branches (`_module`, `_own_models`, `_shipped`, `_probe_other`, `TESTDATA`; the probe in memory); `other_models.read: false` and a new `model_code` (CONTRACT 15 says "true for both"); `WARNING_UK` / `NO_READER_WARNING_UK` through the Advisor; `.gitattributes` `*.vx5proj -text`; `state/schema.md:209`; `file.saved` (no time in `Mod_Date`); `provenance.kind`; `checked_model: false`.
+7. **Risk and cost**: split item 4 — 4a registry + compare-file + attest, 4b propose with its own review; anchors (file −14.5 = screen −2.5; totals 15.47 / 16.46 / 14.29 / 17.08 / 13.75 / 3.61 ms). Cost ≈ double (4-6 h). Add `encoding-check`, `selftest-reach-check`, `contract-guard` to the local checks.
+
+Clean: both samples carry no path, name or e-mail; no write verb is planned.
