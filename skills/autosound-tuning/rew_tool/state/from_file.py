@@ -564,8 +564,13 @@ def provenance(read, built, read_at=None):
     """The version's `provenance`: a read of a saved file, what it was and when, and what it did not take. `propose`
     takes a `provenance` as a device read, which is its own evidence (`apply.propose`). A `.PR<n>` (`read_pr_file`)
     is `kind` `pr<n>` -- `pr15` the PICO 6/8-2 -- and states no save time and no program version: `saved` and
-    `pctool` are null."""
-    if read.get("kind") == "pr":
+    `pctool` are null. A `.vx5proj` (`read_vx_file`) is `kind` `vx5proj`, with `file_preset` the preset read, `saved`
+    its Mod_Date (a date only) and `pctool` null."""
+    if read.get("kind") == "vx":
+        head = {"kind": "vx5proj", "md5": read["reading"]["file"]["md5"], "saved": read["reading"]["file"]["saved"],
+                "pctool": None, "note": "read from preset %r of a saved TüN project: what was saved, not proof the DSP "
+                "holds it now" % read["file_preset"]}
+    elif read.get("kind") == "pr":
         head = {"kind": "pr%s" % read["reading"]["device"]["dev"], "md5": read["reading"]["file"]["md5"],
                 "saved": None, "pctool": None,
                 "note": "read from a saved preset file: what was saved, not proof the DSP holds it now"}
@@ -579,7 +584,12 @@ def provenance(read, built, read_at=None):
             "kept": ["%s: %s" % pair for pair in built["kept"]],
             "not_taken": ["%s: %s" % pair for pair in built["not_taken"]],
             "taken_short": ["%s: %s" % pair for pair in built["notes"]],
-            "note": head["note"]}
+            "note": head["note"]} if read.get("kind") != "vx" else {
+        "kind": head["kind"], "source": read["name"], "path": read["path"], "file_preset": read["file_preset"],
+        "md5": head["md5"], "saved": head["saved"], "pctool": head["pctool"], "device": device_text(read["device"]),
+        "read_at": read_at or now(), "kept": ["%s: %s" % pair for pair in built["kept"]],
+        "not_taken": ["%s: %s" % pair for pair in built["not_taken"]],
+        "taken_short": ["%s: %s" % pair for pair in built["notes"]], "note": head["note"]}
 
 
 # ---------------------------------------------------------------------------------------------------- a .PR15 (hub #349)
@@ -621,6 +631,119 @@ def read_vx_file(file_path, file_preset=None):
     return cf.EXIT_COMPARED, {"kind": "vx", "name": name, "path": os.path.abspath(file_path), "reading": reading,
                               "device": cf.vx_device(reading), "warning": reading["warning"],
                               "file_preset": reading["preset"]["name"]}
+
+
+def _vx_leg(have, base_leg, side):
+    """`(value, why)` for a `.vx5proj` crossover leg, as `_pr_leg`: `{f, type, slope}` (`BW`, `LR`), None for OFF -- or
+    `{f, type, slope: "OFF"}` where the base holds that form --, `why` the reason it is not taken."""
+    cf = _compare_file()
+    undecoded = cf.vx_leg_undecoded(have)
+    if undecoded:
+        return None, undecoded
+    if not _finite(have.get("frequency_hz"), positive=True):
+        if have["state"] == "off" and not cf._configured_off(base_leg):
+            return None, None
+        return None, "the file's %s frequency %r is not a positive number" % (
+            "high-pass" if side == "hp" else "low-pass", have.get("frequency_hz"))
+    if have["state"] == "off":
+        if cf._configured_off(base_leg):
+            return {"f": have["frequency_hz"], "type": base_leg.get("type"), "slope": "OFF"}, None
+        return None, None
+    return {"f": have["frequency_hz"], "type": have["family"], "slope": have["slope_db_oct"]}, None
+
+
+def _vx_bands(o, row, code, kept, notes):
+    """`(bands, not taken)` for a `.vx5proj` output: every active band of the preset -- type, f, gain, Q, and no `i`:
+    TüN re-sorts the bands, so its index is no identity -- and the bands it does not take with why (switched off in the
+    file, holding a gain). The file decodes no bypass: a base band that is bypassed keeps its `bypass` on the band the
+    file gives at its type and frequency (`compare_file.vx_pair_bands`, the pairing compare-file uses), named. A low
+    shelf is taken short: band 0 as a shelf is not confirmed."""
+    cf = _compare_file()
+    held = [b for b in (row.get("eq") if isinstance(row.get("eq"), list) else []) if isinstance(b, dict)]
+    skipped = [("%s eq[%d]" % (code, b["index"]), "the file's band %s; it holds %+g dB" % (b["why"], b["gain_db"]))
+               for b in o["eq"]["bands"] if b["state"] == "skipped" and b["gain_db"] != 0]
+    active = o["eq"]["active"]
+    taken = {}
+    for b in active:
+        taken[b["index"]] = {"type": b["type"], "f": round(b["frequency_hz"], 4), "gain_db": round(b["gain_db"], 4),
+                             "q": round(b["q"], 4)}
+        if b["type"] == "LSH":
+            notes.append(("%s eq[%d]" % (code, b["index"]), cf.VX_LOW_SHELF))
+    pairs, _left = cf.vx_pair_bands([b for b in held if b.get("bypass")], active)
+    for _base, found in pairs:
+        if found is not None:
+            taken[found["index"]]["bypass"] = True
+            kept.append(("%s eq[%d].bypass" % (code, found["index"]), cf.VX_NO_BYPASS))
+    return [taken[i] for i in sorted(taken)], skipped
+
+
+def build_vx(snap, identity, read):
+    """`build` for one preset of a `.vx5proj` (`read_vx_file`): `{delta, kept, not_taken, notes}`, the same shape. Each
+    row reaches its output by compare-file's rule (`compare_file.vx_reach`, the profile's row ids) and takes what
+    CONTRACT.md item 13 compares there: the level in TüN's screen numbers (to 0.01 dB), the total delay (to 0.01 ms,
+    inside half a sample), the polarity, both legs (OFF null) and the EQ bands (type, f, gain, Q; no slot). Kept from the
+    base and named, with compare-file's reasons: a delay the DSP clamps, the mute, the phase, `off`, `eq_bypass`, a
+    band's `bypass` (carried onto the file's band), a leg of a type the reader does not decode, every preset setting,
+    and every row on no output. Not taken, named: a silent output's routing, an all-pass that is on, a band switched off
+    in the file, an output no row is on. Taken short: a low shelf."""
+    st = _state()
+    cf = _compare_file()
+    reading = read["reading"]
+    delta, kept, not_taken, notes = {}, [], [], []
+    rows, unreached = cf.vx_reach(reading, snap, identity)
+    for tier, key, code, row, o, why_not in rows:
+        if o is None:
+            kept.append((code, why_not + " (every field kept)"))
+            continue
+        fields, why = {}, {}
+        if _finite(o["level_db"]):
+            fields["gain_db"] = round(o["level_db"], 2)
+        else:
+            why["gain_db"] = "the file's level %r is not a number" % o["level_db"]
+        clamped = cf.vx_delay_unknown(o)
+        if clamped:
+            why["ta_ms"] = clamped
+        else:
+            fields["ta_ms"] = round(o["delay_ms"], 2)
+        fields["polarity"] = o["polarity"]
+        if "phase_deg" in row:
+            why["phase_deg"] = cf.VX_NO_PHASE
+        if "mute" in row:
+            why["mute"] = "the file holds no mute switch"
+        for field in ("off", "eq_bypass"):
+            if field in row:
+                why[field] = cf.VX_NO_SWITCH
+        for leg, side in (("hp", "high_pass"), ("lp", "low_pass")):
+            value, reason = _vx_leg(o[side], row.get(leg), leg)
+            if reason:
+                why[leg] = reason
+            elif value is None and leg in row and row[leg] in (None, "OFF"):
+                fields[leg] = row[leg]            # OFF either way: the base's spelling of it
+            elif _same_leg(value, row.get(leg)):
+                fields[leg] = row[leg]
+            else:
+                fields[leg] = value
+        bands, skipped = _vx_bands(o, row, code, kept, notes)
+        if bands or "eq" in row:
+            fields["eq"] = bands
+        not_taken += skipped
+        if not o["routed"]:
+            not_taken.append(("%s routing" % code, "no mixer input feeds %s in this preset: it is silent, and the "
+                              "journal records no routing" % o["row_id"]))
+        if o["all_pass"]["on"]:
+            not_taken.append(("%s all_pass" % code, "the file's all-pass is on at %g Hz Q%g; the journal records no "
+                              "all-pass" % (o["all_pass"]["frequency_hz"], o["all_pass"]["q"])))
+        delta.setdefault(tier, {})[key] = fields
+        for field in sorted(f for f in row if f not in fields and f != "status"):
+            kept.append(("%s %s" % (code, field), why.get(field) or _WHY_KEPT.get(field, _NOT_DECODED)))
+        for field in sorted(f for f in why if f not in row and f not in fields):
+            not_taken.append(("%s %s" % (code, field), why[field]))
+    not_taken = [(o["row_id"], "%s: no row of this version is on this output" % cf.vx_output_text(o))
+                 for o in unreached] + not_taken
+    held = snap.get(st.PRESET_SETTINGS) if isinstance(snap.get(st.PRESET_SETTINGS), dict) else {}
+    kept += [("preset %s" % path, cf.VX_NO_SETTING) for path in st._PRESET_FIELDS
+             if st._preset_leaf(held, path) is not None]
+    return {"delta": delta, "kept": kept, "not_taken": not_taken, "notes": notes}
 
 
 def _pr_leg(have, base_leg, side):

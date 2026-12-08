@@ -941,6 +941,18 @@ several presets with no name, or a name it does not hold, or one two presets sha
 `model:` line. **`attest --from-file FILE.vx5proj`** banks the same eight keys: `saved` the file's `Mod_Date`, a date
 with no time (`dd.MM.yyyy`), `pctool` null, `device` `JL Audio VX700/5 (Dev vx_700_5)`, `compared` item 13's rows of
 the version against that preset; the preset is named in the version's note (`source_file` keeps its eight keys).
+**`propose --from-file FILE.vx5proj`** banks a NEW version through `propose`, the same shape, keys and exit codes,
+from the preset named. A row reaches an output by item 13's `.vx5proj` rule and takes what item 13 compares there:
+`gain_db` in TüN's screen numbers (to 0.01 dB), `ta_ms` the total delay (to 0.01 ms, inside half a sample),
+`polarity`, `hp` and `lp` (`{f, type, slope}`, `BW` or `LR`; OFF null, or `{f, type, slope: "OFF"}` where the base
+holds that form) and `eq`: every band of the preset that works, `type`, `f`, `gain_db`, `q`, **no `i`** (TüN re-sorts
+the bands; item 13 pairs them by type and frequency). Kept from the base and named, with item 13's reasons: a total
+delay the DSP clamps, `mute`, `phase_deg`, `off`, `eq_bypass`, a band's `bypass` (carried onto the file's band at its
+type and frequency), a leg of a type the reader does not decode, every `preset_settings` field, and every row on no
+output. Not taken, named: an output no row is on, a reached output no mixer input feeds (`routing`), an all-pass that
+is on, a band switched off in the file that holds a gain. Taken short, named: a low shelf (band 0, not confirmed).
+`provenance` `kind` is `vx5proj`, with `file_preset` the preset read, `saved` the file's `Mod_Date` and `pctool`
+null. Compare-file of the banked version against the same file and preset has no row that differs.
 
 ## 15. `knowledge/dsp/readers.json` — the DSP files the method reads — guaranteed (hub #350)
 
