@@ -55,12 +55,13 @@ def load(path=REGISTRY):
 
 #: The shipped test files, by reader: each runs through the gate and its real reader (`check`).
 TESTDATA = {"helix_pct6": os.path.join("testdata", "helix-pct6", "*.pct6"),
-            "mosconi_pr": os.path.join("testdata", "mosconi-pr", "*.PR15")}
+            "mosconi_pr": os.path.join("testdata", "mosconi-pr", "*.PR15"),
+            "jl_vx5proj": os.path.join("testdata", "jl-vx5proj", "*.vx5proj")}
 
 
 def _module(cf, reader_id):
-    """The reader's own code: `helix_pct6.models`, `mosconi_pr`."""
-    return {"helix_pct6": lambda: cf._helix().models, "mosconi_pr": cf._mosconi}[reader_id]()
+    """The reader's own code: `helix_pct6.models`, `mosconi_pr`, `jl_vx5proj`."""
+    return {"helix_pct6": lambda: cf._helix().models, "mosconi_pr": cf._mosconi, "jl_vx5proj": cf._jl}[reader_id]()
 
 
 def _own_models(cf, reader_id):
@@ -90,6 +91,9 @@ def _shipped(cf, reader_id):
         if reader_id == "helix_pct6":
             code, doc = cf.read_doc(path)
             out.append((path, doc.dev if code == cf.EXIT_COMPARED else None))
+        elif reader_id == "jl_vx5proj":
+            code, project = cf.read_vx(path)
+            out.append((path, cf._jl().device_type(project.root) if code == cf.EXIT_COMPARED else None))
         else:
             code, reading = cf.read_pr(path)
             out.append((path, reading["device"]["dev"] if code == cf.EXIT_COMPARED else None))
@@ -101,7 +105,9 @@ def _probe_other(cf, reader_id, outside):
     name the code `outside`, compared through compare-file's real path with a one-row version. Mosconi: a temp copy of
     the shipped `.PR15` named `.PR<outside>`, through the gate (`compare_journal`). Helix: the shipped `.pct6` read by
     `read_doc` and its `Dev` set to `outside` on the parsed root in memory, then `compare_doc` -- no `.pct6` is
-    written: the method has no encoder."""
+    written: the method has no encoder. JL Audio: the shipped `.vx5proj` read by `read_vx` and its `Device_Type` set to
+    `outside` on the parsed tree in memory, then `compare_vx_doc` on its first preset -- no `.vx5proj` is written,
+    ever."""
     import glob
     import shutil
     import tempfile
@@ -113,6 +119,11 @@ def _probe_other(cf, reader_id, outside):
         if code == cf.EXIT_COMPARED:
             doc.root.set("Dev", outside)
             code, result = cf.compare_doc(journal, doc, "probe.pct6")
+    elif reader_id == "jl_vx5proj":
+        code, project = cf.read_vx(sample)
+        if code == cf.EXIT_COMPARED:
+            project.root.find("Device_Type").set("Device_Type", outside)
+            code, result = cf.compare_vx_doc(journal, project, "probe.vx5proj", project.presets[0]["name"])
     else:
         top = tempfile.mkdtemp(prefix="readers_probe_")
         try:
@@ -246,6 +257,15 @@ def _check_planted_lines_fail():
         "a reader the code does not have": lambda g: g["readers"].append(dict(g["readers"][helix], id="musway_m6")),
         "a key missing": lambda g: g["readers"][helix].pop("family"),
     }
+    jl = next(i for i, r in enumerate(tree["readers"]) if r["id"] == "jl_vx5proj")
+    cases.update({
+        "the JL reader's other models read": lambda g: g["readers"][jl]["other_models"].update(read=True),
+        "the JL model checked": lambda g: g["readers"][jl]["models"][0].update(checked_model=True),
+        "the JL model's code": lambda g: g["readers"][jl]["models"][0].update(code="vx_800_8"),
+        "the JL extension": lambda g: g["readers"][jl].update(pattern=".vx8proj"),
+        "the JL model_code": lambda g: g["readers"][jl].update(model_code="dev"),
+        "the JL verb dropped": lambda g: g["readers"][jl]["verbs"].remove("attest --from-file"),
+    })
     cases.update({
         "a model entry that is no object": lambda g: g["readers"][helix]["models"].append("HELIX DSP PRO MK3"),
         "a verb twice": lambda g: g["readers"][mosconi]["verbs"].append("compare-file"),

@@ -38,6 +38,8 @@ RESULTS = ("match", "differs", "unknown")
 #: Audio first; the rest in the order `helix_pct6.compare` lists its categories.
 CATEGORY_ORDER = ("audio", "system", "naming", "ui_state", "save_metadata", "structure", "unknown")
 EXIT_COMPARED, EXIT_JOURNAL, EXIT_UNREADABLE, EXIT_CHANGED = 0, 1, 2, 3
+#: A file of several presets (a `.vx5proj`) with none named, or a name it does not hold (CONTRACT.md item 13).
+EXIT_FILE_PRESET = 4
 #: A row's fields that are the journal's own bookkeeping, no setting of the DSP: not compared, said in item 13.
 BOOKKEEPING = ("status", "eq_ptr", "tag")
 _TIER_LABEL = {"channels": "Output", "virtual_channels": "Virtual"}
@@ -692,7 +694,8 @@ def warning_uk(warning):
     """The reader's `warning` in Ukrainian (`warning_uk`, CONTRACT.md item 13): the text TCC shows in Ukrainian. Every
     warning a reader ships has one; a warning without one is a bug in this module, said, never answered in English."""
     texts = {_helix().WARNING: _helix().WARNING_UK, _mosconi().WARNING: _mosconi().WARNING_UK,
-             _mosconi().WARNING_OTHER: _mosconi().WARNING_OTHER_UK, NO_READER_WARNING: NO_READER_WARNING_UK}
+             _mosconi().WARNING_OTHER: _mosconi().WARNING_OTHER_UK, _jl().WARNING: _jl().WARNING_UK,
+             NO_READER_WARNING: NO_READER_WARNING_UK}
     if warning not in texts:
         raise ValueError("no Ukrainian text for the reader's warning %r" % warning[:60])
     return texts[warning]
@@ -774,7 +777,7 @@ def compare(project_dir, version, file_path, preset=None):
     return compare_journal(load_journal(project_dir, version, preset), file_path)
 
 
-def compare_journal(journal, file_path):
+def compare_journal(journal, file_path, file_preset=None):
     """`(exit code, JSON object)` for a journal `load_journal` read: the file's side, which never raises for the file.
 
     0 compared, whatever the rows say; 2 the file cannot be read (`error.kind`: the reader's kind -- container,
@@ -787,6 +790,11 @@ def compare_journal(journal, file_path):
         return no_reader(file_path)
     if reader == "mosconi_pr":
         return _compare_pr(journal, file_path)
+    if reader == "jl_vx5proj":
+        code, project = read_vx(file_path)
+        if code != EXIT_COMPARED:
+            return code, project
+        return compare_vx_doc(journal, project, os.path.basename(file_path), file_preset)
     code, doc = read_doc(file_path)
     if code != EXIT_COMPARED:
         return code, doc
@@ -916,18 +924,24 @@ def _mosconi():
     return _siblings().load("mosconi_pr.py")
 
 
+def _jl():
+    """`rew_tool/jl_vx5proj/`, the JL Audio VX700/5 `.vx5proj` reader: its library, by its path."""
+    return _siblings().load("jl_vx5proj/__init__.py")
+
+
 #: The saved-file readers the verbs dispatch to, each with the file pattern the gate (`reader_for`) gives it for:
 #: `knowledge/dsp/readers.json` lists each once, and `rew_tool/readers.py --selftest` holds the two together.
-READERS = {"helix_pct6": ".pct6", "mosconi_pr": ".PR<n>"}
+READERS = {"helix_pct6": ".pct6", "mosconi_pr": ".PR<n>", "jl_vx5proj": ".vx5proj"}
 #: The verbs that read a saved DSP file, by their command-line names (`readers.json` `verbs`).
 FILE_VERBS = ("compare-file", "attest --from-file", "propose --from-file")
 
 
 #: Shown when no reader's pattern matches a file's name: nothing was read (hub #350, the review).
-NO_READER_WARNING = ("The method reads a DSP's saved file only by its extension: .pct6 or .PR followed by a number. "
-                     "This file has another, so nothing was read from it.")
-NO_READER_WARNING_UK = ("Метод зчитує збережений файл DSP лише за його розширенням: .pct6 або .PR, за яким іде число. "
-                        "Цей файл має інше розширення, тому з нього нічого не зчитано.")
+NO_READER_WARNING = ("The method reads a DSP's saved file only by its extension: .pct6, .PR followed by a number, or "
+                     ".vx5proj. This file has another, so nothing was read from it.")
+#: Through the Advisor (`scripts/autosound_ai.py ask`), v3.3.4.
+NO_READER_WARNING_UK = ("Метод зчитує збережений файл DSP лише за його розширенням: .pct6, .PR, за яким іде число, або "
+                        ".vx5proj. Цей файл має інше розширення, тому з нього нічого не зчитано.")
 
 
 def _matches(pattern, path):
@@ -941,8 +955,8 @@ def _matches(pattern, path):
 
 def reader_for(path, verb="compare-file"):
     """The reader `verb` reads `path` with, by `READERS`' patterns -- `helix_pct6` for a `.pct6`, `mosconi_pr` for a
-    `.PR<n>` -- or None when no pattern matches its name. Each of the three verbs reads both. The one gate
-    compare-file, attest --from-file and propose --from-file dispatch by (hub #350)."""
+    `.PR<n>`, `jl_vx5proj` for a `.vx5proj` -- or None when no pattern matches its name. Each of the three verbs reads
+    all three. The one gate compare-file, attest --from-file and propose --from-file dispatch by (hub #350)."""
     if verb not in FILE_VERBS:
         raise ValueError("%r is no verb that reads a file (%s)" % (verb, ", ".join(FILE_VERBS)))
     return next((reader for reader, pattern in READERS.items() if _matches(pattern, path)), None)
@@ -951,7 +965,7 @@ def reader_for(path, verb="compare-file"):
 def no_reader(path, verb="compare-file"):
     """`(2, refusal)` for a file no reader reads by its name: kind `model`, the no-reader warning, nothing read."""
     return EXIT_UNREADABLE, refusal(NO_READER_WARNING, os.path.basename(path), "model", (
-        "%s reads %s files; %s is none of them" % (verb, " and ".join(READERS.values()), os.path.basename(path))))
+        "%s reads %s files; %s is none of them" % (verb, ", ".join(READERS.values()), os.path.basename(path))))
 
 
 def warning_for(path):
@@ -959,6 +973,8 @@ def warning_for(path):
     reader = reader_for(path)
     if reader is None:
         return NO_READER_WARNING
+    if reader == "jl_vx5proj":
+        return _jl().WARNING
     return _mosconi().warning_for(path) if reader == "mosconi_pr" else _helix().WARNING
 
 
@@ -1436,3 +1452,52 @@ def render(result, version):
         lines += ["", "unknown, and why:"]
         lines += ["  %s %s: %s" % (r["channel"], r["parameter"], r["reason"]) for r in reasons]
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------------------------------- a .vx5proj (v3.3.4)
+# The JL Audio VX700/5's project, read by `rew_tool/jl_vx5proj/`: one preset of it, always named (`file_preset`), in
+# the same rows and top level as a `.pct6`. A row's `path` is the preset's `Settings` of the output, an attribute
+# named (`.../Settings[@Preset_Id='0']/@Level_Trim`).
+
+
+def vx_refusal(name, kind, message, md5=None, presets=None):
+    """A `.vx5proj`'s refusal: `refusal`'s keys, and `file_presets` -- the file's presets' names -- on a `file_preset`
+    one (exit 4)."""
+    out = refusal(_jl().WARNING, name, kind, message, md5=md5)
+    if kind == "file_preset":
+        out["file_presets"] = list(presets or [])
+    return out
+
+
+def read_vx(file_path):
+    """`(0, project)`: the `.vx5proj` read by `jl_vx5proj.read_project`, which hashes it before the read and after --
+    or `(2, refusal)` it cannot be read (`io`, `model`, `xml`, `format`), `(3, refusal)` it changed while it was read.
+    The one read compare-file and both `--from-file` verbs share on a `.vx5proj`."""
+    jl = _jl()
+    try:
+        return EXIT_COMPARED, jl.read_project(file_path)
+    except jl.VxError as exc:
+        code = EXIT_CHANGED if exc.kind == "changed" else EXIT_UNREADABLE
+        return code, vx_refusal(os.path.basename(file_path), exc.kind, str(exc))
+
+
+def vx_reading(project, name, file_preset=None):
+    """`(0, reading)`: the preset `file_preset` names, read by `jl_vx5proj.interpret` -- or `(2, refusal)` (`model`:
+    the tree names another device; `format`), `(4, refusal)` no preset named on a file of several, or a name it does
+    not hold (`file_preset`, the names in `file_presets`)."""
+    jl = _jl()
+    try:
+        return EXIT_COMPARED, jl.interpret(project, file_preset)
+    except jl.VxError as exc:
+        code = EXIT_FILE_PRESET if exc.kind == "file_preset" else EXIT_UNREADABLE
+        return code, vx_refusal(name, exc.kind, str(exc), md5=project.md5, presets=exc.presets)
+
+
+def compare_vx_doc(journal, project, name, file_preset=None):
+    """`(exit code, JSON object)`: a version (`load_journal`'s triple, or the pair) against one preset of a project
+    `read_vx` read: 0 compared, 2 the preset cannot be read, 4 `file_preset`."""
+    code, reading = vx_reading(project, name, file_preset)
+    if code != EXIT_COMPARED:
+        return code, reading
+    return EXIT_UNREADABLE, vx_refusal(name, "interpret", "compare-file does not compare a .vx5proj yet",
+                                       md5=project.md5)

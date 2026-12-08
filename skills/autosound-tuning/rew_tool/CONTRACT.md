@@ -910,13 +910,13 @@ reader or a verb the file does not list.
 
 | key | meaning |
 |---|---|
-| `id` | the reader: `helix_pct6`, `mosconi_pr` |
-| `family` | the vendor family it serves: `Audiotec-Fischer`, `Mosconi` |
-| `module` | its code, from the skill's folder: `rew_tool/helix_pct6`, `rew_tool/mosconi_pr.py` |
-| `pattern` | the files it reads, by extension: `.pct6`; `.PR<n>`, `n` a number |
+| `id` | the reader: `helix_pct6`, `mosconi_pr`, `jl_vx5proj` (v3.3.4, an addition) |
+| `family` | the vendor family it serves: `Audiotec-Fischer`, `Mosconi`, `JL Audio` |
+| `module` | its code, from the skill's folder: `rew_tool/helix_pct6`, `rew_tool/mosconi_pr.py`, `rew_tool/jl_vx5proj` |
+| `pattern` | the files it reads, by extension: `.pct6`; `.PR<n>`, `n` a number; `.vx5proj` |
 | `verbs` | the verbs that read such a file, of `compare-file`, `attest --from-file`, `propose --from-file` |
-| `model_code` | where the file names its model: `dev` (the file's Dev code, item 13 `device.dev`), `extension` (`n`) |
+| `model_code` | where the file names its model: `dev` (the file's Dev code, item 13 `device.dev`), `extension` (`n`), `device_type` (the file's `Device_Type`, `vx_700_5`; v3.3.4, an addition) |
 | `models` | the models whose channels it maps: `{name, code, checked_model}` -- `name` as item 13's `device.name`, `code` as `device.dev`, `checked_model` as item 13 gives it for that model |
-| `other_models` | what it does with the family's other models: `{read, checked_model, channels_mapped}` -- today `true`, `false`, `false` for both: read with the reader's warning, every channel row `unknown` |
+| `other_models` | what it does with the family's other models: `{read, checked_model, channels_mapped}` -- `true`, `false`, `false` for `helix_pct6` and `mosconi_pr`: read with the reader's warning, every channel row `unknown`; `false`, `false`, `false` for `jl_vx5proj`, the first reader that reads no other model: a file naming another `Device_Type` is refused, exit 2, `model`, saying why (v3.3.4; until then this line said `true`, `false`, `false` for every reader) |
 
 A reader, a verb, a key or a model added later is an addition; removing or renaming one is a contract change.
