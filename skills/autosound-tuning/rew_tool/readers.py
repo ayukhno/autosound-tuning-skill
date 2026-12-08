@@ -282,10 +282,12 @@ def _check_planted_lines_fail():
 def _check_planted_code_fails():
     """The code changed under a registry that stays: each is caught by reading, not by a constant -- the Mosconi reader
     refusing another model again, the Helix path refusing an unknown Dev, a pattern wrong in both the gate's table and
-    the registry, a reader the gate dispatches to that the registry does not list."""
+    the registry, a reader the gate dispatches to that the registry does not list, the JL Audio reader reading
+    another device type."""
     cf = _siblings().load("state/compare_file.py")
-    mp, tree = cf._mosconi(), load()
+    mp, jl, tree = cf._mosconi(), cf._jl(), load()
     real_read, real_doc, real_readers = mp.read_pr, cf.compare_doc, dict(cf.READERS)
+    real_device = jl._check_device
 
     def refuse_other(path):
         if model_of_probe(path) != mp.DEVICE["dev"]:
@@ -303,18 +305,19 @@ def _check_planted_code_fails():
     cases = (("the Mosconi reader refuses another model", lambda: setattr(mp, "read_pr", refuse_other), tree),
              ("the Helix path refuses an unknown Dev", lambda: setattr(cf, "compare_doc", refuse_unknown_dev), tree),
              ("a pattern wrong in both", lambda: cf.READERS.update(helix_pct6=".pct"), wrong_both),
-             ("a reader the gate has and the registry does not", lambda: cf.READERS.update(musway_m6=".m6v"), tree))
+             ("a reader the gate has and the registry does not", lambda: cf.READERS.update(musway_m6=".m6v"), tree),
+             ("the JL reader reads another device type", lambda: setattr(jl, "_check_device", lambda root: None), tree))
     try:
         for what, patch, registry in cases:
             patch()
             try:
                 assert check(registry), "planted code passed: %s" % what
             finally:
-                mp.read_pr, cf.compare_doc = real_read, real_doc
+                mp.read_pr, cf.compare_doc, jl._check_device = real_read, real_doc, real_device
                 cf.READERS.clear()
                 cf.READERS.update(real_readers)
     finally:
-        mp.read_pr, cf.compare_doc = real_read, real_doc
+        mp.read_pr, cf.compare_doc, jl._check_device = real_read, real_doc, real_device
         cf.READERS.clear()
         cf.READERS.update(real_readers)
 

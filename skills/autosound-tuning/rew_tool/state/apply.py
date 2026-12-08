@@ -4352,6 +4352,223 @@ def _check_from_file_a_journal_fault_is_the_journals():
             shutil.rmtree(top, ignore_errors=True)
 
 
+# ── a JL Audio `.vx5proj` (v3.3.4): one preset of it, always named; the shipped files only, never a copy ─────────────
+_VX_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "testdata", "jl-vx5proj")
+#: The TüN-saved project: read where it is shipped. No test makes a `.vx5proj`, not even a copy.
+_VX_TUN = os.path.join(_VX_DIR, "VX700-5-tun-native-distances.vx5proj")
+_VX_SAMPLE = os.path.join(_VX_DIR, "VX700-5-sample.vx5proj")
+
+
+def _vx_project(top, edit_state=None):
+    """A project in `top/project` whose v_001 holds Preset 1 of the shipped TüN-saved file for five outputs, slotted by
+    the VX700/5 profile's row ids, with a level and a band made to differ, fields the file does not decode, a band the
+    file does not hold, and a channel on a slot the model does not have. Returns (project, the shipped file)."""
+    project = os.path.join(top, "project")
+    os.makedirs(project)
+    channels = [{"code": "tw-R", "tier": "channels", "slot": "Analog 1"},
+                {"code": "w-R", "tier": "channels", "slot": "Analog 2"},
+                {"code": "tw-L", "tier": "channels", "slot": "Analog 4"},
+                {"code": "sub", "tier": "channels", "slot": "analog 5"},          # the letter case is no matter
+                {"code": "sub2", "tier": "channels", "slot": "Pre-out 1"},
+                {"code": "x-9", "tier": "channels", "slot": "Analog 9"}]
+    with open(os.path.join(project, "project.json"), "w", encoding="utf-8") as fh:
+        json.dump({"schema_version": _state.SCHEMA_VERSION, "project_rev": 1, "channels": channels}, fh)
+    state = {
+        "preset": "VX", "sample_rate": 96000, "project_rev": 1,
+        "channels": {
+            # as the file holds it: level in TüN's screen numbers (file -9 + 12), the total delay, Positive 0
+            "tw-R": {"gain_db": 3.0, "ta_ms": 15.47, "polarity": "INV",
+                     "hp": {"f": 252, "type": "BW", "slope": 36}, "lp": None,
+                     "eq": [{"type": "PK", "f": 200, "gain_db": 3.5, "q": 4.0},
+                            {"type": "PK", "f": 17105, "gain_db": -5.0, "q": 1.57}]},
+            # the file says +4.5 dB; no EQ recorded
+            "w-R": {"gain_db": -3.0, "ta_ms": 16.46, "polarity": "INV",
+                    "hp": {"f": 111, "type": "LR", "slope": 48}, "lp": {"f": 174, "type": "LR", "slope": 48}},
+            # analog 3, `L hi`: the shelves by type and frequency, an `i` that is not the file's index (never read),
+            # a peak at 1000 Hz the file does not hold
+            "tw-L": {"gain_db": 1.0, "ta_ms": 17.08, "polarity": "NORM",
+                     "hp": {"f": 252, "type": "BW", "slope": 36}, "lp": None,
+                     "eq": [{"type": "HSH", "f": 3563.59, "gain_db": -7.0, "q": 0.25, "i": 3},
+                            {"type": "LSH", "f": 400, "gain_db": -12.0, "q": 0.25},
+                            {"type": "PK", "f": 101, "gain_db": -22.7, "q": 6.75, "i": 8},
+                            {"type": "PK", "f": 1000, "gain_db": -3.0, "q": 2.0}]},
+            # a mute and a phase the file has no switch for
+            "sub": {"gain_db": 3.0, "ta_ms": 13.75, "polarity": "NORM", "mute": False, "phase_deg": 0.0,
+                    "hp": {"f": 50, "type": "BW", "slope": 12}, "lp": {"f": 180, "type": "BW", "slope": 24}},
+            "sub2": {"gain_db": -0.5, "ta_ms": 3.61, "polarity": "INV", "hp": None,
+                     "lp": {"f": 44.5, "type": "BW", "slope": 6}},
+            "x-9": {"gain_db": 0.0, "ta_ms": 0.0, "polarity": "NORM", "hp": None, "lp": None},
+        },
+        "preset_settings": {"input_gain_db": 0.0},
+    }
+    if edit_state:
+        edit_state(state)
+    _state.PresetHistory(os.path.join(project, "state"), "VX", project_dir=project).snapshot(state, note="VX")
+    return project, _VX_TUN
+
+
+def _vx_history(project):
+    return _state.PresetHistory(os.path.join(project, "state"), "VX", project_dir=project)
+
+
+def _check_compare_file_vx_needs_the_files_preset_named():
+    """The file's preset is always named: compare-file on a `.vx5proj` of six presets with no `--file-preset`, or one
+    the file does not hold, is exit 4, `error.kind` `file_preset`, the names in `file_presets` -- the refusal's keys
+    and that one, as CONTRACT.md pins them; without `--json` nothing on stdout and the names on stderr. Never the
+    preset TüN had open (`Is_Current`). `--file-preset` beside a file of one preset by nature is a usage error."""
+    import shutil
+    import tempfile
+    top = tempfile.mkdtemp(prefix="autosound_compare_vx_preset_")
+    try:
+        project, vx = _vx_project(top)
+        names = ["Preset %d" % n for n in range(1, 7)]
+        pinned = _pinned_compare_keys()
+        assert "file_preset refusal" in pinned, sorted(pinned)
+        for extra in ((), ("--file-preset", "Preset 7"), ("--file-preset", "preset 1")):
+            code, out, err = _compare_cli(project, "compare-file", "v_001", vx, "--json", *extra)
+            refused = json.loads(out)
+            assert code == 4 and refused["error"]["kind"] == "file_preset", (extra, code, refused)
+            assert refused["file_presets"] == names and "rows" not in refused, refused
+            assert sorted(refused) == sorted(pinned["file_preset refusal"]), sorted(refused)
+            assert refused["warning"] == _compare_file()._jl().WARNING and refused["warning_uk"], refused
+            code, out, err = _compare_cli(project, "compare-file", "v_001", vx, *extra)
+            assert code == 4 and not out and ": file_preset: " in err and "Preset 6" in err, (code, out, err)
+        aya, pct6 = _aya_project(os.path.join(top, "aya"))
+        code, out, err = _compare_cli(aya, "compare-file", "v_001", pct6, "--file-preset", "Preset 1")
+        assert code == 2 and "--file-preset" in err and not out, (code, out, err)
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+
+
+def _check_compare_file_vx_matches_differs_and_unknown():
+    """Preset 1 of the TüN-saved file: the same shape and keys as a `.pct6`, the reader's warning, the model unchecked.
+    The level in TüN's screen numbers, the total delay to half a sample, the polarity, the legs and the EQ as a set --
+    paired by type and frequency, never by index -- match where the version holds what the file does; what it holds
+    otherwise differs; what one side does not hold or decode is unknown with its reason, never a match. `Analog 4`
+    reaches the file's analog 3, `L hi`. Nothing written anywhere."""
+    import shutil
+    import tempfile
+    cf = _compare_file()
+    top = tempfile.mkdtemp(prefix="autosound_compare_vx_")
+    try:
+        project, vx = _vx_project(top)
+        before, files = _tree_digest(top), _tree_digest(_VX_DIR)
+        code, out, err = _compare_cli(project, "compare-file", "v_001", vx, "--json", "--file-preset", "Preset 1")
+        assert code == 0, (code, out, err)
+        got = json.loads(out)
+        pinned = _pinned_compare_keys()
+        assert sorted(got) == sorted(pinned["top level"]) and sorted(got["device"]) == sorted(pinned["device"]), got
+        assert sorted(got["file"]) == sorted(pinned["file"]), got["file"]
+        assert all(sorted(r) == sorted(pinned["row"]) for r in got["rows"]), "a row's keys"
+        assert got["warning"] == cf._jl().WARNING and got["warning_uk"] == cf._jl().WARNING_UK, got["warning"]
+        assert got["checked_model"] is False and got["device"]["verified"] is False, got["device"]
+        assert (got["device"]["dev"], got["device"]["name"], got["device"]["clock_hz"]) == (
+            "vx_700_5", "JL Audio VX700/5", 96000), got["device"]
+        assert "Preset 1" in got["device"]["note"], got["device"]["note"]
+        assert (got["file"]["name"], got["file"]["saved"], got["file"]["pctool"]) == (
+            os.path.basename(vx), "17.10.2026", None), got["file"]
+        for channel, parameter in (("tw-R", "gain_db"), ("tw-R", "ta_ms"), ("tw-R", "polarity"), ("tw-R", "hp.type"),
+                                   ("tw-R", "hp.f"), ("tw-R", "hp.slope"), ("tw-R", "lp.slope"),
+                                   ("w-R", "ta_ms"), ("w-R", "lp.f"), ("w-R", "lp.slope"), ("tw-L", "gain_db"),
+                                   ("tw-L", "ta_ms"), ("tw-L", "polarity"), ("tw-L", "eq[9].type"),
+                                   ("tw-L", "eq[9].f"), ("tw-L", "eq[9].gain_db"), ("tw-L", "eq[9].q"),
+                                   ("tw-L", "eq[0].f"), ("tw-L", "eq[0].gain_db"), ("tw-L", "eq[1].gain_db"),
+                                   ("tw-R", "eq[1].q"), ("tw-R", "eq[9].type"), ("sub", "ta_ms"), ("sub", "lp.slope"),
+                                   ("sub2", "ta_ms"), ("sub2", "gain_db"), ("sub2", "lp.slope"), ("sub2", "hp.slope")):
+            assert _row(got, channel, parameter)["result"] == "match", _row(got, channel, parameter)
+        assert "Class='analog'][@Local_Index='3']" in _row(got, "tw-L", "gain_db")["path"], _row(got, "tw-L", "gain_db")
+        assert "Preset_Id='0'" in _row(got, "tw-L", "gain_db")["path"], _row(got, "tw-L", "gain_db")
+        gain = _row(got, "w-R", "gain_db")
+        assert (gain["result"], gain["journal"], gain["file"]) == ("differs", -3.0, 4.5), gain
+        shelf = _row(got, "tw-L", "eq[0].type")
+        assert shelf["result"] == "unknown" and "not confirmed" in shelf["reason"], shelf
+        missing = [r for r in got["rows"] if r["channel"] == "tw-L" and r["file"] is None and r["result"] == "differs"]
+        assert len(missing) == 1 and missing[0]["journal"]["f"] == 1000, missing
+        only_file = {r["parameter"] for r in got["rows"]
+                     if r["channel"] == "tw-L" and r["journal"] is None and r["result"] == "differs"}
+        assert only_file == {"eq[2]", "eq[3]", "eq[4]", "eq[5]", "eq[6]", "eq[7]", "eq[8]"}, only_file
+        for channel, parameter in (("sub2", "eq"), ("sub", "mute"), ("sub", "phase_deg"), ("x-9", "gain_db"),
+                                   ("Analog 3", "channel"), ("Pre-out 2", "channel"), ("S/PDIF out 1", "channel"),
+                                   ("preset", "input_gain_db")):
+            row = _row(got, channel, parameter)
+            assert row["result"] == "unknown" and row["reason"], row
+        assert "Analog 9" in _row(got, "x-9", "gain_db")["reason"], _row(got, "x-9", "gain_db")
+        assert "silent" in _row(got, "Pre-out 2", "channel")["file"], _row(got, "Pre-out 2", "channel")
+        counts = got["counts"]["result"]
+        assert counts == {res: sum(r["result"] == res for r in got["rows"]) for res in cf.RESULTS}, counts
+        assert not [r for r in got["rows"] if r["result"] == "unknown" and not r["reason"]]
+        cats = [r["category"] for r in got["rows"]]
+        assert "system" not in cats[:cats.count("audio")], cats
+        code, out, _err = _compare_cli(project, "compare-file", "v_001", vx, "--file-preset", "Preset 1")
+        assert code == 0 and out.startswith(cf._jl().WARNING) and "Preset 1" in out and "differs" in out, out[:600]
+        assert _tree_digest(top) == before and _tree_digest(_VX_DIR) == files, "compare-file wrote something"
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+
+
+def _check_compare_file_vx_delay_to_half_a_sample():
+    """A delay matches within half a sample (1/192 ms) of the file's total, and only there: 15.473 matches the file's
+    15.46875, 15.474 differs. An `Extra_Delay` off the 96 kHz grid is compared at the sample the reader rounds it to
+    (the structure sample's 1.4 ms is 134 samples, 1.3958 ms). A total past 1940 samples -- set on the parsed tree in
+    memory -- is `unknown`, the reason saying the DSP clamps it."""
+    import shutil
+    import tempfile
+    cf = _compare_file()
+    top = tempfile.mkdtemp(prefix="autosound_compare_vx_delay_")
+    try:
+        for ta, result in ((15.473, "match"), (15.474, "differs")):
+            project, vx = _vx_project(os.path.join(top, str(ta)), lambda s, ta=ta: s["channels"]["tw-R"].update(
+                ta_ms=ta))
+            code, out, err = _compare_cli(project, "compare-file", "v_001", vx, "--json", "--file-preset", "Preset 1")
+            assert _row(json.loads(out), "tw-R", "ta_ms")["result"] == result, (ta, out[:300])
+        project, _vx = _vx_project(os.path.join(top, "sample"), lambda s: s["channels"]["sub"].update(ta_ms=1.4))
+        code, out, err = _compare_cli(project, "compare-file", "v_001", _VX_SAMPLE, "--json", "--file-preset",
+                                      "Preset 2")
+        row = _row(json.loads(out), "sub", "ta_ms")
+        assert code == 0 and row["result"] == "match" and row["file"] == 1.3958, row
+        journal = cf.load_journal(project, "v_001")
+        code, p = cf.read_vx(_VX_TUN)
+        settings = next(e for e in p.root.iter("Settings") if e.get("Preset_Id") == "0"
+                        and e.get("Extra_Delay") == "15.46875")
+        settings.set("Extra_Delay", "20.5")
+        code, got = cf.compare_vx_doc(journal, p, "in-memory.vx5proj", "Preset 1")
+        row = _row(got, "tw-R", "ta_ms")
+        assert code == 0 and row["result"] == "unknown" and "clamp" in row["reason"], row
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+
+
+def _check_compare_file_vx_refusals():
+    """A `.vx5proj` that is not there is exit 2 `io` with the reader's warning; one whose tree names another device --
+    set in memory -- exit 2 `model`, saying why; one that changes while it is read -- its read made to return other
+    bytes, in memory -- exit 3 `changed`. No file is made for any of them."""
+    import shutil
+    import tempfile
+    cf = _compare_file()
+    jl = cf._jl()
+    top = tempfile.mkdtemp(prefix="autosound_compare_vx_bad_")
+    real = jl._read_bytes
+    try:
+        project, vx = _vx_project(top)
+        files = _tree_digest(_VX_DIR)
+        code, out, err = _compare_cli(project, "compare-file", "v_001", os.path.join(top, "none.vx5proj"), "--json")
+        refused = json.loads(out)
+        assert code == 2 and refused["error"]["kind"] == "io" and refused["warning"] == jl.WARNING, (code, refused)
+        assert sorted(refused) == sorted(_pinned_compare_keys()["refusal"]), sorted(refused)
+        code, p = cf.read_vx(vx)
+        p.root.find("Device_Type").set("Device_Type", "vx_800_8")
+        code, refused = cf.compare_vx_doc(cf.load_journal(project, "v_001"), p, "in-memory.vx5proj", "Preset 1")
+        assert code == 2 and refused["error"]["kind"] == "model" and "vx_800_8" in refused["error"]["message"], refused
+        jl._read_bytes = lambda path: real(path) + b" "
+        code, out, err = _compare_cli(project, "compare-file", "v_001", vx, "--json", "--file-preset", "Preset 1")
+        jl._read_bytes = real
+        assert code == 3 and json.loads(out)["error"]["kind"] == "changed", (code, out)
+        assert _tree_digest(_VX_DIR) == files
+    finally:
+        jl._read_bytes = real
+        shutil.rmtree(top, ignore_errors=True)
+
+
 def _own_tempdir(selftest):
     """`selftest` run with tempfile's folder -- and TMPDIR, for the children it starts -- set to one folder of its own,
     removed with everything in it when the selftest ends, passed or failed, both put back (#148): a check that forgets
@@ -4451,7 +4668,9 @@ def _selftest():
                   _check_from_file_writes_nothing_beside_the_file, _check_from_file_preset_values_are_the_readers,
                   _check_from_file_unreadable_is_exit_2_for_both_verbs,
                   _check_propose_from_file_names_everything_it_does_not_take,
-                  _check_compare_file_head_and_argument_count, _check_from_file_a_journal_fault_is_the_journals):
+                  _check_compare_file_head_and_argument_count, _check_from_file_a_journal_fault_is_the_journals,
+                  _check_compare_file_vx_needs_the_files_preset_named, _check_compare_file_vx_matches_differs_and_unknown,
+                  _check_compare_file_vx_delay_to_half_a_sample, _check_compare_file_vx_refusals):
         try:
             check()
         except AssertionError as exc:
@@ -4695,7 +4914,7 @@ def _selftest():
 _USAGE = """usage: apply.py <project-dir> propose <delta.json> [--preset P] [--note TEXT] [--evidence E ...] [--reviewed FILE] [--on v_NNN|HEAD]
        apply.py <project-dir> propose --from-file FILE.pct6|FILE.PR15 [--preset P] [--note TEXT] [--on v_NNN|HEAD]
        apply.py <project-dir> attest [v_NNN] [--preset P] [--note TEXT] [--source-file FILE.json | --from-file FILE.pct6|FILE.PR15]
-       apply.py <project-dir> compare-file <v_NNN|HEAD> FILE.pct6|FILE.PR15 [--json] [--preset P]
+       apply.py <project-dir> compare-file <v_NNN|HEAD> FILE.pct6|FILE.PR15|FILE.vx5proj [--json] [--preset P] [--file-preset NAME]
        apply.py --selftest
 
   propose   bank the delta as a YELLOW version and print the settings sheet the Arbiter enters (skill #74: a
@@ -4710,16 +4929,19 @@ _USAGE = """usage: apply.py <project-dir> propose <delta.json> [--preset P] [--n
             for every row the slot rules map; what the file does not give stays as the base had it, and is named.
             Both --from-file verbs print the reader's warning first; exit 2 the file cannot be read, 3 it changed
             while it was read, nothing banked. FILE is taken as given (a relative path is the current folder's)
-  compare-file  a version of the journal against a saved .pct6 or .PR15, row by row (match / differs / unknown, audio first);
+  compare-file  a version of the journal against a saved .pct6, .PR15 or .vx5proj, row by row (match / differs / unknown, audio first);
             read only, writes nothing anywhere. --json: the shape CONTRACT.md item 13 pins. Exit 0 compared,
-            1 the version is not there, 2 the file cannot be read, 3 the file changed while it was read (#218)
+            1 the version is not there, 2 the file cannot be read, 3 the file changed while it was read (#218),
+            4 a .vx5proj's preset not named (--file-preset NAME, the name TüN shows) or not in the file
 """
 
 
 def _compare_file_main(project_dir, args):
-    """`compare-file <version> FILE [--json] [--preset P]` (#218 T2): exit 0 compared, 1 the journal refused, 2 the
-    file unreadable (or usage), 3 the file changed while it was read. Writes nothing."""
-    as_json, preset, rest = False, None, []
+    """`compare-file <version> FILE [--json] [--preset P] [--file-preset NAME]` (#218 T2): exit 0 compared, 1 the
+    journal refused, 2 the file unreadable (or usage: `--file-preset` beside a file that is no `.vx5proj`), 3 the file
+    changed while it was read, 4 a `.vx5proj` of several presets with none named, or a name it does not hold
+    (v3.3.4). Writes nothing."""
+    as_json, preset, file_preset, rest = False, None, None, []
     i = 0
     while i < len(args):
         if args[i] == "--json":
@@ -4727,6 +4949,9 @@ def _compare_file_main(project_dir, args):
             i += 1
         elif args[i] == "--preset" and i + 1 < len(args):
             preset = args[i + 1]
+            i += 2
+        elif args[i] == "--file-preset" and i + 1 < len(args):
+            file_preset = args[i + 1]
             i += 2
         else:
             rest.append(args[i])
@@ -4736,9 +4961,13 @@ def _compare_file_main(project_dir, args):
         return 2
     version, path = rest[0], os.path.abspath(rest[1])
     cf = _compare_file()
-    try:                            # the journal's errors only: the file's are answered, exit 2 or 3, never raised
+    if file_preset is not None and cf.reader_for(path) != "jl_vx5proj":
+        print(f"error: --file-preset names a preset of a .vx5proj; {os.path.basename(path)} is no such file\n"
+              + _USAGE, file=sys.stderr)
+        return 2
+    try:                            # the journal's errors only: the file's are answered, exit 2, 3 or 4, never raised
         journal = cf.load_journal(project_dir, version, preset=preset)
-        code, result = cf.compare_journal(journal, path)
+        code, result = cf.compare_journal(journal, path, file_preset=file_preset)
     except (ValueError, OSError) as exc:
         if as_json:
             print(json.dumps(cf.refusal(cf.warning_for(path), os.path.basename(path), "journal", str(exc)),

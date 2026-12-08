@@ -696,7 +696,7 @@ path and the method's own raise different classes.
   keeps contract 1's table as TCC reads it would hold it, and TCC keeps none yet.
 - Every change to an item is named in the CHANGELOG's `### Upgrading` note, with a line for TCC.
 
-## 13. `state/apply.py <project-dir> compare-file <version> FILE [--json] [--preset P]` — guaranteed (W-13, #218)
+## 13. `state/apply.py <project-dir> compare-file <version> FILE [--json] [--preset P] [--file-preset NAME]` — guaranteed (W-13, #218)
 
 One version of the journal against a saved `.pct6`, row by row: what TCC's comparison button reads. An addition
 under contract 1 (item 12). `<version>` is `v_NNN` or `HEAD` (the slot's version: `--preset`, else the active slot);
@@ -714,6 +714,7 @@ It takes no writer lock and needs no active slot for a `v_NNN`. The file is hash
 | 1 | the journal refused: the version is not there, `HEAD` with no slot named or active, a `project.json` that is there and cannot be read (named, with its repair), or the version holds a value the comparison cannot read (a leg `slope` or a `phase_deg` that is no number) -- `error: <reason>` on stderr; with `--json` also a refusal on stdout, `error.kind` `journal`. Never said as the file's: only the file's interpretation, and a file value at a compared path, are exit 2 |
 | 2 | the file cannot be read: a refusal naming the kind, `error.kind` one of `container`, `checksum`, `truncated`, `limit`, `xml` (the reader's `Pct6Error.kind`), `io` (not there, not to be opened) or `interpret` (it decoded, and a value in it could not be interpreted or compared: a delay `abc`); no rows. Also usage, a wrong number of arguments: the usage on stderr and nothing on stdout, which is what tells the two apart |
 | 3 | the file changed while it was read (its hash before the read, the bytes read and its hash after are not one): a refusal, not a result, `error.kind` `changed`, no rows -- read it again once nothing is saving it |
+| 4 | the file holds several presets (a `.vx5proj`) and `--file-preset` names none of them, or names one it does not hold, or one two of its presets share: a refusal, `error.kind` `file_preset`, and beside `error` the key `file_presets`, the file's presets' names in its order, for the person to name one; no rows (v3.3.4, an addition). Usage, exit 2, is `--file-preset` beside a file that is no `.vx5proj` |
 
 Without `--json` a refusal prints nothing on stdout and one line on stderr, `error: <file>: <kind>: <message>`.
 
@@ -728,6 +729,7 @@ prints to this table: a key added, removed or renamed in the code or here fails 
 | `counts` | `result`, `category` |
 | row | `parameter`, `channel`, `journal`, `file`, `result`, `category`, `reason`, `path` |
 | refusal | `contract`, `warning`, `warning_uk`, `file`, `error` |
+| file_preset refusal | `contract`, `warning`, `warning_uk`, `file`, `error`, `file_presets` |
 | `error` | `kind`, `message` |
 
 **The values.** `contract` is the shape's name, `"compare-file.v1"` -- not the number item 6 leaves unbuilt.
@@ -800,7 +802,7 @@ channel layout not known), `warning_uk` `WARNING_OTHER_UK`, `device` `{dev: "<n>
 clock_hz: null, clock_assumed_hz: null, layout: null, note}` (the note says the container is the PICO 6/8-2's), and
 every row `unknown`, its reason naming the unknown layout: no value of the file is read as a channel's or a
 setting's. Another container is refused, `format`, saying so, with the same warning. **A name no reader's pattern
-matches** (`knowledge/dsp/readers.json`, item 15) is refused, exit 2, `model`, `warning`
+matches** (`knowledge/dsp/readers.json`, item 15; v3.3.4 adds `.vx5proj`) is refused, exit 2, `model`, `warning`
 `compare_file.NO_READER_WARNING` and its `_UK`, nothing read; before hub #350 such a name was read as a `.pct6`. What
 follows is the `.PR15`'s.
 `warning` is `mosconi_pr.WARNING` verbatim (read on one sample of one model; check every value against the vendor
@@ -826,6 +828,42 @@ file's global corner set) is set against `project.json` `dsp.settings.corner_set
 reader's words: `match` or `differs`; `unknown` when none is recorded (the reason names `project.py <dir>
 set-dsp-setting corner_set ...`), when the recorded value is not a corner set, or when the file's code is outside the
 reader's table. Not read: the mixer, the input EQ, the group EQ.
+
+**A JL Audio `.vx5proj`** (v3.3.4, an addition): a `FILE` whose extension is `.vx5proj` is read by
+`rew_tool/jl_vx5proj/`, read only (no code path of the method writes such a file), hashed before and after the same
+way, the XML parsed with no entity expansion and no network (a DOCTYPE other than the plain `<!DOCTYPE vx_xml>`, or an
+entity declaration, is refused, `xml`), and answered in the same shape and keys. The file holds several presets: **the
+one compared is named**, `--file-preset NAME` as TüN shows the name, matched exactly -- never by its `Preset_Id` (TüN
+renumbers), never the one TüN had open (`Is_Current`); the Valet is no preset. A file of one preset needs no name.
+With no name on a file of several, or a name it does not hold, exit 4 (above). `warning` is `jl_vx5proj.WARNING`,
+`warning_uk` `jl_vx5proj.WARNING_UK`; `checked_model` is false; `device` is `{dev: "vx_700_5", name: "JL Audio
+VX700/5", verified: false, clock_hz: 96000, clock_assumed_hz: null, layout: "vx700-5", note}`, the note naming the
+preset read and the file's presets; `file`'s `saved` is the file's `Mod_Date`, a date with no time (`dd.MM.yyyy`), and
+`pctool` null. Another `Device_Type` is refused, exit 2, `model`, saying why: no other model is read. Exit 2's
+`error.kind` adds `xml` and `format` (the tree is not a VX project, or an output, a setting or a number the format
+holds is missing). A row's `path` is the preset's node of the output, an attribute named
+(`/VXAllData/Outputs/Output[@Class='analog'][@Local_Index='3']/Settings[@Preset_Id='0']/@Level_Trim`; an EQ band's,
+its `Band[@Index='n']`). A row of tier `channels` reaches the output whose row id in the profile
+`knowledge/dsp/profiles/jl-audio-vx700-5.json` its `slot` is, the letter case aside: `Analog 1`..`Analog 5` the file's
+`analog` 0-4, `Pre-out 1`, `2` its `pre_out` 0, 1, `S/PDIF out 1`, `2` its `spdif` 0, 1 (the inputs, `spdif` ones
+among them, are no row); the owner's names in the file are shown, never used to map; a slot that is no row id, or
+another tier, is `unknown`. `channel` for an output no row reaches is its row id, `file` the owner's name and whether
+a mixer input feeds it. Compared: `gain_db` in TüN's screen numbers (`Level_Trim` + 12 dB, to 0.005 dB), `ta_ms` the
+total delay (`Extra_Delay` x 96 + the preset's farthest distance - the output's, in samples, a distance `round(inches x
+64/9)`; an `Extra_Delay` off the 96 kHz grid taken to the nearest sample) within half a sample, 1/192 ms, `polarity`
+(`Positive`), the legs' `type` (`BW`, `LR`) / `f` / `slope` (an OFF leg: `<leg>.slope` against the file's `off`; the
+file keeps no type for an OFF leg, so a version's `{f, type, slope: "OFF"}` has `.type` `unknown`), and the EQ as a
+set: a band of the version pairs with the first unpaired band of the file of its type at its frequency, **never by
+index** -- a band's `i` is not read, TüN re-sorts the bands -- and the row names the file's index, `eq[<n>]`. Band 9 is
+`HSH` when the file's `High_Shelf` is 1, band 0 `LSH` when `Low_Shelf` is 1, every other band `PK`; a paired `LSH`'s
+`.type` is `unknown`, the low shelf on band 0 not confirmed on TüN's screen. `unknown` always: a total delay past 1940
+samples (the DSP clamps it; the reason says so), `phase_deg` (no phase control), `mute` (no mute switch; the reason
+says whether a mixer input feeds the output), `off`, `eq_bypass`, a band's `bypass`, and under `preset` every stated
+setting (the file decodes none). Added rows, `unknown`: `routing` on a reached output no mixer input feeds in that
+preset (silent), `all_pass` on one whose all-pass is on (the journal records none), and `eq[<n>]` for a band of the
+file switched off (`Enabled=0`) that holds a gain. Not reported: a band holding no frequency or no Q, a 0 dB band, an
+all-pass that is off. Not read: the mixer's levels, the inputs' sensitivity, the outputs' `Target`, the fader and
+sub-level membership.
 
 A key, a row's `parameter`, a category, an `error.kind` or an exit code added later is an addition (item 12);
 removing or renaming one is a contract change.

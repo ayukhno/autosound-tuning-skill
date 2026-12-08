@@ -1440,6 +1440,7 @@ def render(result, version):
                                                               ", PC-Tool %s" % f["pctool"] if f["pctool"] else ""),
              "model: %s (Dev %s) -- %s" % (d.get("name") or "unknown", d.get("dev"),
                                           "checked" if result["checked_model"] else "NOT CHECKED: read at your own risk"),
+             ] + (["read: " + d["note"]] if d.get("layout") in [m["layout"] for m in _jl().MODELS.values()] else []) + [
              "rows: " + ", ".join("%d %s" % (n, r) for r, n in result["counts"]["result"].items()), ""]
     head = ("result", "category", "channel", "parameter", "journal", "file")
     table = [head] + [(r["result"], r["category"], r["channel"], r["parameter"], _cell(r["journal"]), _cell(r["file"]))
@@ -1499,5 +1500,312 @@ def compare_vx_doc(journal, project, name, file_preset=None):
     code, reading = vx_reading(project, name, file_preset)
     if code != EXIT_COMPARED:
         return code, reading
-    return EXIT_UNREADABLE, vx_refusal(name, "interpret", "compare-file does not compare a .vx5proj yet",
-                                       md5=project.md5)
+    return compare_vx_reading(journal, reading, name)
+
+
+#: A delay matches within half a sample at 96 kHz: the file holds whole samples (1/96 ms).
+VX_TOL_MS = 1 / 192
+VX_NO_PHASE = "this model has no phase control: a polarity switch and an all-pass only"
+VX_NO_SWITCH = "the file decodes no such switch"
+VX_NO_BYPASS = "a band switched off in the file is not read, so no bypass is compared"
+VX_LOW_SHELF = ("band 0 is read as a low shelf because the file sets Low_Shelf=1; that the flag works on band 0 is not "
+                "confirmed on TüN's screen")
+VX_NO_SETTING = "the file decodes no such setting"
+
+
+def _vx_settings_path(o, attr):
+    return "%s/@%s" % (o["path"], attr)
+
+
+def _vx_band_path(o, preset_id, index):
+    return "/VXAllData/Equalizers/Preset[@Preset_Id='%s']/Equalizer[@Class='%s'][@Local_Index='%d']/Band[@Index='%d']" % (
+        preset_id, o["class"], o["index"], index)
+
+
+def _vx_leg_text(leg):
+    if leg["state"] == "off":
+        return "OFF (stored: %g Hz)" % leg["frequency_hz"]
+    if leg["state"] == "undecoded":
+        return "type %r (not decoded) at %g Hz" % (leg["type_code"], leg["frequency_hz"])
+    return "%s %d dB/oct at %g Hz" % (leg["family"], leg["slope_db_oct"], leg["frequency_hz"])
+
+
+def _vx_band_text(band):
+    return "%s %g Hz %+g dB Q%g" % (band["type"], round(band["frequency_hz"], 2), band["gain_db"], round(band["q"], 2))
+
+
+def vx_output_text(o):
+    """An output of the file in a few words: the owner's name in it, fed or silent."""
+    return "%s, %s" % (o["name"] or "no name", "fed" if o["routed"] else "silent: no mixer input feeds it")
+
+
+def vx_delay_unknown(o):
+    """Why an output's delay is not read as a value, or None: a total past what the DSP plays."""
+    if o["clamped"]:
+        return ("the file's total delay is %d samples (%.4f ms), over the %d the DSP plays: the DSP clamps it, and what "
+                "it plays is not in the file" % (o["delay_samples"], o["delay_ms"], _jl().MAX_SAMPLES))
+    return None
+
+
+def vx_leg_undecoded(have):
+    if have["state"] == "undecoded":
+        return "the file holds a filter type %r this reader does not decode" % have["type_code"]
+    return None
+
+
+def _vx_leg_rows(code, leg, want, have, path):
+    undecoded = vx_leg_undecoded(have)
+    if want in (None, "OFF"):
+        if undecoded:
+            return [_said(leg + ".slope", code, "OFF", _vx_leg_text(have), "unknown", undecoded, category="audio",
+                          path=path)]
+        return [_said(leg + ".slope", code, "OFF", _vx_leg_text(have), "match" if have["state"] == "off" else "differs",
+                      None, category="audio", path=path)]
+    if not isinstance(want, dict):
+        return [_said(leg, code, want, _vx_leg_text(have), "unknown", "the version's leg is not a filter this "
+                      "comparison reads", category="audio", path=path)]
+    if undecoded:
+        return [_said(leg, code, want, _vx_leg_text(have), "unknown", undecoded, category="audio", path=path)]
+    rows = []
+    off_kept = _configured_off(want)
+    if have["state"] == "off" and not off_kept:
+        return [_said(leg + ".slope", code, want.get("slope"), _vx_leg_text(have), "differs", None, category="audio",
+                      path=path)]
+    family = _PR_FAMILY.get(str(want.get("type", "")).upper())
+    if have["state"] == "off":
+        rows.append(_said(leg + ".type", code, want.get("type"), None, "unknown",
+                          "the file keeps no filter type for a leg switched off", category="audio", path=path))
+    elif family is None or family not in ("LR", "BW"):
+        rows.append(_said(leg + ".type", code, want.get("type"), have["family"], "unknown",
+                          "the file has no code for the type %r" % want.get("type"), category="audio", path=path))
+    else:
+        rows.append(_said(leg + ".type", code, want.get("type"), have["family"],
+                          "match" if family == have["family"] else "differs", None, category="audio", path=path))
+    if want.get("f") is not None:
+        rows.append(_pr_number(leg + ".f", code, want["f"], have["frequency_hz"], _TOL_HZ, path))
+    if off_kept:
+        rows.append(_said(leg + ".slope", code, "OFF", _vx_leg_text(have),
+                          "match" if have["state"] == "off" else "differs", None, category="audio", path=path))
+    elif want.get("slope") is not None:
+        rows.append(_pr_equal(leg + ".slope", code, want["slope"], have["slope_db_oct"], path))
+    else:
+        rows.append(_said(leg + ".slope", code, None, _vx_leg_text(have), "unknown", "the version records no slope",
+                          category="audio", path=path))
+    return rows
+
+
+def vx_pair_bands(want_bands, active):
+    """`[(version band, file band or None)]`: each band of the version with the first unpaired active band of the file
+    of its type at its frequency -- never by index: TüN re-sorts the bands, so an index is no identity --, and the
+    file's bands left over. The one pairing compare-file and `propose --from-file` share."""
+    claimed, pairs = set(), []
+    for band in want_bands:
+        pick = None
+        if isinstance(band, dict) and isinstance(band.get("f"), (int, float)) and not isinstance(band.get("f"), bool):
+            pick = next((b for b in active if b["index"] not in claimed and b["type"] == band.get("type")
+                         and abs(b["frequency_hz"] - float(band["f"])) <= _TOL_HZ + 1e-9), None)
+        if pick is not None:
+            claimed.add(pick["index"])
+        pairs.append((band, pick))
+    return pairs, [b for b in active if b["index"] not in claimed]
+
+
+def _vx_eq_rows(code, row, o, preset_id):
+    eq = o["eq"]
+    active = eq["active"]
+    skipped = [b for b in eq["bands"] if b["state"] == "skipped" and b["gain_db"] != 0]
+    out = []
+    for b in skipped:
+        out.append(_said("eq[%d]" % b["index"], code, None, _vx_band_text(b), "unknown", "the file's band %s"
+                         % b["why"].replace("hold ", "holds ").replace("are ", "is ").replace("belong ", "belongs "),
+                         category="audio", path=_vx_band_path(o, preset_id, b["index"])))
+    if row.get("eq") is None:
+        if active:
+            out.append(_said("eq", code, None, [_vx_band_text(b) for b in active], "unknown",
+                             "the version does not record this channel's EQ", category="audio",
+                             path=_vx_band_path(o, preset_id, active[0]["index"]).rsplit("/Band", 1)[0]))
+        return out
+    pairs, left = vx_pair_bands(row["eq"], active)
+    for band, found in pairs:
+        if found is None:
+            f = band.get("f") if isinstance(band, dict) else None
+            out.append(_said("eq %s %s Hz" % (band.get("type") if isinstance(band, dict) else band,
+                                              "%g" % f if isinstance(f, (int, float)) else f),
+                             code, band, None, "differs", "the file holds no %s band at %s Hz" % (
+                                 band.get("type") if isinstance(band, dict) else band, f), category="audio"))
+            continue
+        name, path = "eq[%d]" % found["index"], _vx_band_path(o, preset_id, found["index"])
+        if found["type"] == "LSH" and band.get("type") == "LSH":
+            out.append(_said(name + ".type", code, "LSH", "LSH", "unknown", VX_LOW_SHELF, category="audio",
+                             path=path))
+        else:
+            out.append(_pr_equal(name + ".type", code, band.get("type"), found["type"], path))
+        out.append(_pr_number(name + ".f", code, band.get("f"), round(found["frequency_hz"], 4), _TOL_HZ, path))
+        if band.get("gain_db") is not None:
+            out.append(_pr_number(name + ".gain_db", code, band["gain_db"], found["gain_db"], _TOL_DB, path))
+        else:
+            out.append(_said(name + ".gain_db", code, None, found["gain_db"], "unknown",
+                             "the version records no gain for this band", category="audio", path=path))
+        if band.get("q") is not None:
+            out.append(_pr_number(name + ".q", code, band["q"], round(found["q"], 4), _TOL_Q, path))
+        else:
+            out.append(_said(name + ".q", code, None, round(found["q"], 4), "unknown",
+                             "the version records no Q for this band", category="audio", path=path))
+        if band.get("bypass"):
+            out.append(_said(name + ".bypass", code, True, None, "unknown", VX_NO_BYPASS, category="audio", path=path))
+    for found in left:
+        out.append(_said("eq[%d]" % found["index"], code, None, _vx_band_text(found), "differs",
+                         "the version holds no such band", category="audio",
+                         path=_vx_band_path(o, preset_id, found["index"])))
+    return out
+
+
+def _vx_channel_rows(code, row, o, preset_id):
+    out = []
+    not_recorded = "the version does not record it"
+    for field in sorted(row):
+        if field in BOOKKEEPING or field in ("gain_db", "ta_ms", "polarity", "phase_deg", "mute", "off", "eq",
+                                             "eq_bypass", "hp", "lp"):
+            continue
+        out.append(_said(field, code, row[field], None, "unknown", "a field this comparison does not know",
+                         category="audio"))
+    at = _vx_settings_path(o, "Level_Trim")
+    if row.get("gain_db") is not None:
+        out.append(_pr_number("gain_db", code, row["gain_db"], o["level_db"], _TOL_DB, at))
+    else:
+        out.append(_said("gain_db", code, None, o["level_db"], "unknown", not_recorded, category="audio", path=at))
+    at = _vx_settings_path(o, "Extra_Delay")
+    clamped = vx_delay_unknown(o)
+    if clamped:
+        out.append(_said("ta_ms", code, row.get("ta_ms"), round(o["delay_ms"], 4), "unknown", clamped,
+                         category="audio", path=at))
+    elif row.get("ta_ms") is not None:
+        # compared with the exact total (whole samples), shown to 4 places: half a sample is 0.0052 ms
+        got = _pr_number("ta_ms", code, row["ta_ms"], o["delay_samples"] / _jl().SAMPLES_PER_MS, VX_TOL_MS, at)
+        out.append(dict(got, file=round(o["delay_ms"], 4)))
+    else:
+        out.append(_said("ta_ms", code, None, round(o["delay_ms"], 4), "unknown", not_recorded, category="audio",
+                         path=at))
+    at = _vx_settings_path(o, "Positive")
+    if row.get("polarity") in _POLARITY:
+        out.append(_pr_equal("polarity", code, row["polarity"], o["polarity"], at))
+    else:
+        out.append(_said("polarity", code, row.get("polarity"), o["polarity"], "unknown", not_recorded,
+                         category="audio", path=at))
+    if row.get("phase_deg") is not None:
+        out.append(_said("phase_deg", code, row["phase_deg"], None, "unknown", VX_NO_PHASE, category="audio"))
+    if row.get("mute") is not None:
+        out.append(_said("mute", code, row["mute"], None, "unknown", "the file holds no mute switch; in this preset "
+                         "this output is %s" % ("fed by %d mixer input%s" % (len(o["sources"]), "s" if len(
+                             o["sources"]) > 1 else "") if o["routed"] else "fed by no mixer input: silent"),
+                         category="audio"))
+    for field in ("off", "eq_bypass"):
+        if row.get(field) is not None:
+            out.append(_said(field, code, row[field], None, "unknown", VX_NO_SWITCH, category="audio"))
+    if not o["routed"]:
+        out.append(_said("routing", code, None, "silent", "unknown", "no mixer input feeds this output in this "
+                         "preset: it is silent, and the journal records no routing", category="audio",
+                         path=o["path"].replace("/Outputs/Output", "/Mixers/Mixer").rsplit("/Settings", 1)[0]))
+    if o["all_pass"]["on"]:
+        out.append(_said("all_pass", code, None, "%g Hz Q%g" % (o["all_pass"]["frequency_hz"], o["all_pass"]["q"]),
+                         "unknown", "the file's all-pass is on; the journal records no all-pass", category="audio",
+                         path=_vx_settings_path(o, "All_Pass_Mode")))
+    for leg in ("hp", "lp"):
+        if leg in row:
+            side = "High_Pass_Filter" if leg == "hp" else "Low_Pass_Filter"
+            out += _vx_leg_rows(code, leg, row[leg], o["high_pass" if leg == "hp" else "low_pass"],
+                                _vx_settings_path(o, side))
+    out += _vx_eq_rows(code, row, o, preset_id)
+    return out
+
+
+def vx_reach(reading, snap, identity):
+    """`(rows, unreached)`: every row of the version, in the comparison's order, with the file's output its slot names
+    -- `(tier, key, code, row, output or None, why not)` -- and the outputs no row is on. A row of tier `channels`
+    reaches the output whose profile row id its `slot` is (`Analog 1`...`S/PDIF out 2`, the letter case aside). The one
+    rule compare-file and `propose --from-file` reach a `.vx5proj`'s outputs by."""
+    outputs = reading["outputs"]
+    by_slot = {o["row_id"].upper(): o for o in outputs}
+    names = ", ".join(o["row_id"] for o in outputs)
+    tiers = [t for t in _state().tier_names(snap) if isinstance(snap.get(t), dict)]
+    planned = []
+    for tier in tiers:
+        for key, row in snap[tier].items():
+            entry = identity.get(key) or {}
+            slot = " ".join(str(entry.get("slot") or "").split()).upper()
+            order = next((i for i, o in enumerate(outputs) if o["row_id"].upper() == slot), len(outputs))
+            planned.append((tiers.index(tier), order, slot or "~", key, tier, row, entry, slot))
+    rows, reached = [], set()
+    for _t, _o, _s, key, tier, row, entry, slot in sorted(planned, key=lambda p: p[:4]):
+        code = entry.get("code") or key
+        why, o = None, None
+        if tier != "channels":
+            why = "the file's outputs are not mapped for the tier %r" % tier
+        elif not slot:
+            why = "project.json gives this channel no slot"
+        else:
+            o = by_slot.get(slot)
+            if o is None:
+                why = "this model has no output %s (its outputs: %s)" % (entry.get("slot"), names)
+        if o is not None:
+            reached.add(o["row_id"])
+        rows.append((tier, key, code, row, o, why))
+    return rows, [o for o in outputs if o["row_id"] not in reached]
+
+
+def _vx_preset_rows(snap):
+    st = _state()
+    settings = snap.get(st.PRESET_SETTINGS) if isinstance(snap.get(st.PRESET_SETTINGS), dict) else {}
+    out = []
+    for path in st._PRESET_FIELDS:
+        value = st._preset_leaf(settings, path)
+        if value is not None:
+            category = "audio" if path.startswith("sources.") or path == "input_gain_db" else "system"
+            out.append(_said(path, "preset", value, None, "unknown", VX_NO_SETTING, category=category))
+    return out
+
+
+def _vx_plan(reading, snap, identity):
+    out = []
+    pid = reading["preset"]["id"]
+    rows, unreached = vx_reach(reading, snap, identity)
+    for _tier, _key, code, row, o, why in rows:
+        if o is None:
+            for field in sorted(f for f in row if f not in BOOKKEEPING):
+                out.append(_said(field, code, row[field], None, "unknown", why, category="audio"))
+            continue
+        out += _vx_channel_rows(code, row, o, pid)
+    for o in unreached:
+        out.append(_said("channel", o["row_id"], None, vx_output_text(o), "unknown",
+                         "no row of this version is on this output", category="audio", path=o["path"]))
+    out += _vx_preset_rows(snap)
+    rank = {c: i for i, c in enumerate(CATEGORY_ORDER)}
+    out.sort(key=lambda r: rank.get(r["category"], len(rank)))
+    return out
+
+
+def vx_device(reading):
+    """compare-file's `device` for one preset of a `.vx5proj`: the model, 96 kHz, and a note naming the preset."""
+    d, p = reading["device"], reading["preset"]
+    note = ("file preset %r (ID %s) of %d: %s; delays in samples at 96 kHz, the unit's rate (the file states none); "
+            "levels in TüN's screen numbers (the file's + 12 dB); `saved` is the file's Mod_Date, a date only"
+            % (p["name"], p["id"], len(reading["presets"]), ", ".join(reading["presets"])))
+    return {"dev": d["dev"], "name": d["name"], "verified": False, "clock_hz": d["rate_hz"], "clock_assumed_hz": None,
+            "layout": d["layout"], "note": note}
+
+
+def compare_vx_reading(journal, reading, name):
+    """`(exit code, JSON object)`: a version (`load_journal`'s triple, or the pair) against one preset of a `.vx5proj`
+    as `jl_vx5proj.interpret` read it -- 0 compared, 2 `interpret` (the preset was read and could not be compared)."""
+    snap, identity = journal[:2]
+    try:
+        rows = _vx_plan(reading, snap, identity)
+        device = vx_device(reading)
+    except Exception as exc:  # noqa: BLE001 -- past the read, a failure is the file's, its type named
+        return EXIT_UNREADABLE, vx_refusal(name, "interpret", "the file was read and could not be compared (%s: %s)"
+                                           % (type(exc).__name__, exc), md5=reading["file"]["md5"])
+    return EXIT_COMPARED, {
+        "contract": CONTRACT, "warning": reading["warning"], "warning_uk": warning_uk(reading["warning"]),
+        "device": device, "checked_model": False,
+        "file": _file_block(name, reading["file"]["md5"], reading["file"]["saved"]), "counts": _counts(rows),
+        "rows": rows}
