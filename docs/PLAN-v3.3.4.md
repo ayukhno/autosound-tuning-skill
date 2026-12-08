@@ -3,7 +3,7 @@
 The Arbiter's decision, 2026-12-07: hub #351 is **urgent**, built as its own patch v3.3.4 outside a wave milestone
 (W-14 is in its collection). **Status: plan revised 2026-12-08 after Fable's review; nothing built; the planning is
 closed (the Arbiter's word).** Branch `patch-2026-12-07` when the build starts, without the engine (the PR carries
-`Engine: none`). Item `docs/TODO.md` S-139 tracks it. TCC's half: hub SKL-094 (`to:tcc`).
+`Engine: none`). Item `docs/TODO.md` S-139 tracks it. TCC's half: hub #352 (SKL-094, `to:tcc`).
 
 After a `/clear`: read this file, hub #351 (`gh issue view 351 --repo ayukhno/autosound-hub`) and the study
 `research/docs/JL-VX700-5-VX5PROJ-2026-11-26.md` (research tree, `~/dev/autosound/research`). Mirror the Mosconi reader
@@ -88,5 +88,5 @@ no full suite on the Mac.
   front-page install lines, statuses) before the PR, the candidate cut before it.
 - Then `git merge --ff-only`, push `main`, `./scripts/tag-check.sh v3.3.4`, `git tag -s v3.3.4 -m v3.3.4`, push the
   tag; after `engine-binaries`, `gh release edit v3.3.4 --prerelease=false --latest`, the credit in the notes.
-- hub #351 closed on the bus after the tag, with the command that shows the reader in the release; SKL-094 told the
+- hub #351 closed on the bus after the tag, with the command that shows the reader in the release; #352 told the
   release is out.
