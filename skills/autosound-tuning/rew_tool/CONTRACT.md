@@ -841,7 +841,7 @@ VX700/5", verified: false, clock_hz: 96000, clock_assumed_hz: null, layout: "vx7
 preset read and the file's presets; `file`'s `saved` is the file's `Mod_Date`, a date with no time (`dd.MM.yyyy`), and
 `pctool` null. Another `Device_Type` is refused, exit 2, `model`, saying why: no other model is read. Exit 2's
 `error.kind` adds `xml` and `format` (the tree is not a VX project, or an output, a setting or a number the format
-holds is missing). A row's `path` is the preset's node of the output, an attribute named
+holds is missing, an output's EQ among them). A row's `path` is the preset's node of the output, an attribute named
 (`/VXAllData/Outputs/Output[@Class='analog'][@Local_Index='3']/Settings[@Preset_Id='0']/@Level_Trim`; an EQ band's,
 its `Band[@Index='n']`). A row of tier `channels` reaches the output whose row id in the profile
 `knowledge/dsp/profiles/jl-audio-vx700-5.json` its `slot` is, the letter case aside: `Analog 1`..`Analog 5` the file's
@@ -856,13 +856,16 @@ file keeps no type for an OFF leg, so a version's `{f, type, slope: "OFF"}` has 
 set: a band of the version pairs with the first unpaired band of the file of its type at its frequency, **never by
 index** -- a band's `i` is not read, TüN re-sorts the bands -- and the row names the file's index, `eq[<n>]`. Band 9 is
 `HSH` when the file's `High_Shelf` is 1, band 0 `LSH` when `Low_Shelf` is 1, every other band `PK`; a paired `LSH`'s
-`.type` is `unknown`, the low shelf on band 0 not confirmed on TüN's screen. `unknown` always: a total delay past 1940
-samples (the DSP clamps it; the reason says so), `phase_deg` (no phase control), `mute` (no mute switch; the reason
-says whether a mixer input feeds the output), `off`, `eq_bypass`, a band's `bypass`, and under `preset` every stated
-setting (the file decodes none). Added rows, `unknown`: `routing` on a reached output no mixer input feeds in that
-preset (silent), `all_pass` on one whose all-pass is on (the journal records none), and `eq[<n>]` for a band of the
-file switched off (`Enabled=0`) that holds a gain. Not reported: a band holding no frequency or no Q, a 0 dB band, an
-all-pass that is off. Not read: the mixer's levels, the inputs' sensitivity, the outputs' `Target`, the fader and
+`.type` is `unknown`, the low shelf on band 0 not confirmed on TüN's screen. A band's on/off is the file's own
+(`Band/@Enabled`): a band switched off is paired like any other, and `eq[<n>].bypass` compares the version's `bypass`
+with it (a row only where either side is bypassed). `unknown` always: a total delay past 1940 samples (the DSP clamps
+it; the reason says so), `phase_deg` (no phase control), `mute` (no mute switch; the reason says whether a mixer input
+feeds the output), `off`, `eq_bypass`, and under `preset` every stated setting (the file decodes none). Added rows,
+`unknown`: `routing` on a reached output no mixer input feeds in that preset (silent), `all_pass` on one whose
+all-pass is on (the journal records none), `eq.trim_db` on one whose EQ `Trim` is not 0 (not decoded: the bands'
+gains are read without it), and `eq[<n>]` for a band holding a gain and no frequency or no Q, or of an EQ switched
+off. Not reported: a 0 dB band, an all-pass that is off. A delay the reader rounded onto the 96 kHz grid is said in
+`device.note`. Not read: the mixer's levels, the inputs' sensitivity, the outputs' `Target`, the fader and
 sub-level membership.
 
 A key, a row's `parameter`, a category, an `error.kind` or an exit code added later is an addition (item 12);
@@ -940,17 +943,20 @@ several presets with no name, or a name it does not hold, or one two presets sha
 `.vx5proj`, or with no `--from-file`, is usage, exit 2. Both verbs print a `file preset: <name>` line after the
 `model:` line. **`attest --from-file FILE.vx5proj`** banks the same eight keys: `saved` the file's `Mod_Date`, a date
 with no time (`dd.MM.yyyy`), `pctool` null, `device` `JL Audio VX700/5 (Dev vx_700_5)`, `compared` item 13's rows of
-the version against that preset; the preset is named in the version's note (`source_file` keeps its eight keys).
+the version against that preset; the preset is named in the version's note, beside a `--note` too, with any delay
+the reader rounded onto the grid (`source_file` keeps its eight keys).
 **`propose --from-file FILE.vx5proj`** banks a NEW version through `propose`, the same shape, keys and exit codes,
 from the preset named. A row reaches an output by item 13's `.vx5proj` rule and takes what item 13 compares there:
 `gain_db` in TüN's screen numbers (to 0.01 dB), `ta_ms` the total delay (to 0.01 ms, inside half a sample),
 `polarity`, `hp` and `lp` (`{f, type, slope}`, `BW` or `LR`; OFF null, or `{f, type, slope: "OFF"}` where the base
-holds that form) and `eq`: every band of the preset that works, `type`, `f`, `gain_db`, `q`, **no `i`** (TüN re-sorts
-the bands; item 13 pairs them by type and frequency). Kept from the base and named, with item 13's reasons: a total
-delay the DSP clamps, `mute`, `phase_deg`, `off`, `eq_bypass`, a band's `bypass` (carried onto the file's band at its
-type and frequency), a leg of a type the reader does not decode, every `preset_settings` field, and every row on no
-output. Not taken, named: an output no row is on, a reached output no mixer input feeds (`routing`), an all-pass that
-is on, a band switched off in the file that holds a gain. Taken short, named: a low shelf (band 0, not confirmed).
+holds that form) and `eq`: every band of the preset that holds a gain, `type`, `f`, `gain_db`, `q`, **no `i`** (TüN
+re-sorts the bands; item 13 pairs them by type and frequency), and `bypass: true` on a band the file switches off
+(`Band/@Enabled="0"`) -- the bypass is the file's, never the base's carried onto a band the file has on. Kept from
+the base and named, with item 13's reasons: a total delay the DSP clamps, `mute`, `phase_deg`, `off`, `eq_bypass`, a
+leg of a type the reader does not decode, every `preset_settings` field, and every row on no output. Not taken, named: an output no row is on, a reached output no
+mixer input feeds (`routing`), an all-pass that is on, a band holding a gain with no frequency or no Q, or of an EQ
+switched off. Taken short, named: a low shelf (band 0, not confirmed), a delay rounded onto the 96 kHz grid, the bands
+of an EQ whose `Trim` is not decoded.
 `provenance` `kind` is `vx5proj`, with `file_preset` the preset read, `saved` the file's `Mod_Date` and `pctool`
 null. Compare-file of the banked version against the same file and preset has no row that differs.
 

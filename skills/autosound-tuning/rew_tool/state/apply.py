@@ -855,21 +855,25 @@ def attest_from_file(history, file_path, version=None, note=None, file_preset=No
         cf._check_kinds(snap)
         project_dir = getattr(history, "project_dir", None) or ""
         journal = (snap, _state.project_channels(project_dir), cf.dsp_settings(project_dir))
-        picked = None
+        picked, said_by_reader = None, []
         if cf.reader_for(file_path, "attest --from-file") == "jl_vx5proj":
             code, result = ff.read_vx_file(file_path, file_preset)
             if code == cf.EXIT_COMPARED:
                 picked = result["reading"]["preset"]["name"]
+                said_by_reader = ["%s: %s" % pair for pair in cf.vx_delay_notes(result["reading"])]
                 code, result = cf.compare_vx_reading(journal, result["reading"], result["name"])
         else:
             code, result = cf.compare_journal(journal, file_path)
         if code != cf.EXIT_COMPARED:
             return code, result
         source = ff.source_file(result, file_path)
-        said = f"attested, read back from {source['name']}" + (f", file preset {picked!r}" if picked else "")
-        got = attest(history, version, note=note or said, source_file=source, door="--from-file")
+        said = note or f"attested, read back from {source['name']}"
+        if picked:      # the preset compared is named in the record, beside the person's own note too
+            said += f", file preset {picked!r}" + "".join(f"; {line}" for line in said_by_reader)
+        got = attest(history, version, note=said, source_file=source, door="--from-file")
     got.update(source_file=source, device=result["device"], warning=result["warning"],
-               warning_uk=result["warning_uk"], counts=result["counts"]["result"], file_preset=picked)
+               warning_uk=result["warning_uk"], counts=result["counts"]["result"], file_preset=picked,
+               reader_notes=said_by_reader)
     return code, got
 
 
@@ -917,8 +921,8 @@ def propose_from_file(history, file_path, note=None, registry=None, allow_nonact
         if code:
             return code, compared
         built = (ff.build_vx if vx else ff.build_pr if pr else ff.build)(snap, identity, read)
-        said = f"read from {read['name']}" + (f", file preset {read['file_preset']!r}" if vx else "")
-        got = propose(history, built["delta"], note=note or said,
+        said = (note or f"read from {read['name']}") + (f", file preset {read['file_preset']!r}" if vx else "")
+        got = propose(history, built["delta"], note=said,
                       provenance=ff.provenance(read, built), registry=registry, allow_nonactive=allow_nonactive,
                       on=on or "HEAD")
     got.update(kept=built["kept"], not_taken=built["not_taken"], notes=built["notes"], base=base,
@@ -4695,11 +4699,110 @@ def _check_propose_from_file_vx_round_trips_through_compare_file():
         shutil.rmtree(top, ignore_errors=True)
 
 
+def _vx_read_in_memory(cf, path, change, preset="Preset 1"):
+    """`from_file.read_vx_file`'s read of the shipped `path` with `change(project)` made on the parsed tree, in
+    memory: no file is made."""
+    code, p = cf.read_vx(path)
+    change(p)
+    code, reading = cf.vx_reading(p, "in-memory.vx5proj", preset)
+    assert code == 0, reading
+    return {"kind": "vx", "name": "in-memory.vx5proj", "path": path, "reading": reading,
+            "device": cf.vx_device(reading), "warning": reading["warning"], "file_preset": preset}
+
+
+def _vx_eq_node(p, preset_id, cls, idx):
+    return next(e for pr in p.root.find("Equalizers") if pr.get("Preset_Id") == preset_id
+                for e in pr if e.get("Class") == cls and e.get("Local_Index") == str(idx))
+
+
+def _vx_switch_off_and_trim(p):
+    """On the parsed tree, in memory: Analog 4's band 5 (PK 1684 Hz -4.2 dB) switched off, Analog 1's EQ Trim 1.5."""
+    next(b for b in _vx_eq_node(p, "0", "analog", 3) if b.get("Index") == "5").set("Enabled", "0")
+    _vx_eq_node(p, "0", "analog", 0).set("Trim", "1.5")
+
+
+def _check_compare_file_vx_bypass_is_the_files_band_switch():
+    """The file stores each band's on/off (`Band/@Enabled`): a band of the version with `bypass: true` against the
+    file's band switched off matches, and against one switched on differs -- never "the file holds no band". A file band
+    switched off is paired like any other, by type and frequency. A nonzero EQ `Trim`, which the reader does not decode,
+    is an `unknown` row, not a silent match. Both set on the parsed tree in memory."""
+    import shutil
+    import tempfile
+    cf = _compare_file()
+    top = tempfile.mkdtemp(prefix="autosound_compare_vx_bypass_")
+    try:
+        def edit(state):
+            state["channels"]["tw-L"]["eq"].append({"type": "PK", "f": 1684, "gain_db": -4.2, "q": 6.19,
+                                                    "bypass": True})
+            state["channels"]["tw-R"]["eq"][0]["bypass"] = True
+        project, vx = _vx_project(top, edit)
+        read = _vx_read_in_memory(cf, vx, _vx_switch_off_and_trim)
+        code, got = cf.compare_vx_reading(cf.load_journal(project, "v_001"), read["reading"], read["name"])
+        assert code == 0, got
+        for channel, parameter, result in (("tw-L", "eq[5].bypass", "match"), ("tw-L", "eq[5].gain_db", "match"),
+                                           ("tw-R", "eq[1].bypass", "differs"), ("tw-R", "eq[1].gain_db", "match")):
+            assert _row(got, channel, parameter)["result"] == result, _row(got, channel, parameter)
+        assert not [r for r in got["rows"] if r["channel"] == "tw-L" and r["file"] is None and r["journal"]
+                    and r["journal"].get("f") == 1684], "a switched-off band read as no band"
+        trim = _row(got, "tw-R", "eq.trim_db")
+        assert trim["result"] == "unknown" and trim["file"] == 1.5 and "Trim" in trim["reason"], trim
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+
+
+def _check_vx_reader_notes_reach_compare_attest_and_propose():
+    """The reader's note that an off-grid delay was rounded reaches every verb: compare-file's `device.note` (and its
+    `read:` line), attest's version note and printed lines, propose's `Taken short`. The structure sample's Analog 5
+    holds 1.4 ms in Preset 2: 134.4 samples, rounded to 134."""
+    import shutil
+    import tempfile
+    top = tempfile.mkdtemp(prefix="autosound_vx_notes_")
+    try:
+        project, _vx = _vx_project(top, lambda s: s["channels"]["sub"].update(ta_ms=1.4))
+        code, out, err = _compare_cli(project, "compare-file", "v_001", _VX_SAMPLE, "--json", "--file-preset",
+                                      "Preset 2")
+        assert code == 0 and "rounded to 134 samples" in json.loads(out)["device"]["note"], out[:900]
+        code, out, err = _compare_cli(project, "compare-file", "v_001", _VX_SAMPLE, "--file-preset", "Preset 2")
+        assert "rounded to 134 samples" in out, out[:900]
+        code, out, err = _compare_cli(project, "attest", "--preset", "VX", "--from-file", _VX_SAMPLE, "--file-preset",
+                                      "Preset 2")
+        assert code == 0 and "rounded to 134 samples" in out, (code, out[:900], err)
+        assert "rounded to 134 samples" in json.dumps(_vx_history(project).load("v_002")), "not in the record"
+        code, out, err = _compare_cli(project, "propose", "--preset", "VX", "--from-file", _VX_SAMPLE,
+                                      "--file-preset", "Preset 2")
+        assert code == 0, (code, out, err)
+        assert any(label == "sub ta_ms" for label in _named_lines(out)), _named_lines(out)
+        assert any(line.startswith("sub ta_ms: ") and "rounded" in line
+                   for line in _vx_history(project).load("v_003")["provenance"]["taken_short"]), "not in provenance"
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+
+
+def _check_attest_from_file_vx_names_the_preset_beside_a_note():
+    """`attest --from-file FILE.vx5proj --file-preset NAME --note TEXT` keeps the person's note and names the preset
+    attested in it too: the record says which preset of the file it was compared with."""
+    import shutil
+    import tempfile
+    top = tempfile.mkdtemp(prefix="autosound_attest_vx_note_")
+    try:
+        project, vx = _vx_project(top)
+        code, out, err = _compare_cli(project, "attest", "--preset", "VX", "--from-file", vx, "--file-preset",
+                                      "Preset 3", "--note", "checked in the car")
+        assert code == 0, (code, out, err)
+        v2 = _vx_history(project).load("v_002")
+        notes = [v for k, v in v2.items() if k == "note"] + [json.dumps(v2.get("status_history", ""))]
+        said = " ".join(str(n) for n in notes)
+        assert "checked in the car" in said and "file preset 'Preset 3'" in said, said[:600]
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+
+
 def _check_propose_from_file_vx_keeps_what_it_cannot_map():
     """What the reader cannot map is kept from the base and named, never guessed: a total delay past 1940 samples
     (clamped -- set on the parsed tree in memory), the mute and the phase (no such control), a silent output's routing,
-    a band switched off in the file, a base band's `bypass` carried onto the file's band paired by type and frequency,
-    the low shelf taken short (not confirmed), every preset setting, a row on no output."""
+    the low shelf taken short (not confirmed), every preset setting, a row on no output. The bypass is the file's: a
+    band switched off in the file (`Enabled=0`) is banked with `bypass: true`; a base band's `bypass` is never copied
+    onto a band the file has on. A nonzero EQ Trim, not decoded, is named."""
     import shutil
     import tempfile
     cf, ff = _compare_file(), _from_file()
@@ -4710,37 +4813,27 @@ def _check_propose_from_file_vx_keeps_what_it_cannot_map():
         project, vx = _vx_project(top, edit)
         snap = _vx_history(project).load("v_001")
         identity = _state.project_channels(project)
-        code, p = cf.read_vx(vx)
-        next(e for e in p.root.iter("Settings") if e.get("Preset_Id") == "0"
-             and e.get("Extra_Delay") == "15.46875").set("Extra_Delay", "20.5")
-        code, reading = cf.vx_reading(p, "in-memory.vx5proj", "Preset 1")
-        read = {"kind": "vx", "name": "in-memory.vx5proj", "path": vx, "reading": reading,
-                "device": cf.vx_device(reading), "warning": reading["warning"], "file_preset": "Preset 1"}
-        built = ff.build_vx(snap, identity, read)
-        kept = dict(built["kept"])
-        not_taken = dict(built["not_taken"])
-        notes = dict(built["notes"])
-        assert "tw-R" not in built["delta"]["channels"] or "ta_ms" not in built["delta"]["channels"]["tw-R"], built
+
+        def clamp(p):
+            next(e for e in p.root.iter("Settings") if e.get("Preset_Id") == "0"
+                 and e.get("Extra_Delay") == "15.46875").set("Extra_Delay", "20.5")
+        built = ff.build_vx(snap, identity, _vx_read_in_memory(cf, vx, clamp))
+        kept, not_taken, notes = dict(built["kept"]), dict(built["not_taken"]), dict(built["notes"])
+        assert "ta_ms" not in built["delta"]["channels"]["tw-R"], built["delta"]["channels"]["tw-R"]
         assert "clamp" in kept["tw-R ta_ms"], kept
         assert "sub mute" in kept and "sub phase_deg" in kept and "x-9" in " ".join(kept), sorted(kept)
         assert "preset input_gain_db" in kept, sorted(kept)
         assert "tw-L eq[0]" in notes and "not confirmed" in notes["tw-L eq[0]"], notes
-        bands = built["delta"]["channels"]["tw-R"]["eq"]
-        assert [b for b in bands if b.get("bypass")] == [{"type": "PK", "f": 200.0, "gain_db": 3.5, "q": 4.0,
-                                                          "bypass": True}], bands
-        assert "tw-R eq[1].bypass" in kept, sorted(kept)
+        assert not [b for b in built["delta"]["channels"]["tw-R"]["eq"] if b.get("bypass")], "a base bypass copied"
+        assert not [k for k in kept if "bypass" in k], sorted(kept)
         assert "Pre-out 2" in not_taken and "silent" in not_taken["Pre-out 2"], not_taken
         assert "Analog 3" in not_taken, not_taken
-        # a band switched off in the file, set in memory: not taken, named
-        code, p = cf.read_vx(vx)
-        first_preset = next(e for e in p.root.find("Equalizers") if e.get("Preset_Id") == "0")
-        band = next(b for e in first_preset if e.get("Class") == "analog" and e.get("Local_Index") == "3"
-                    for b in e if b.get("Index") == "5")
-        band.set("Enabled", "0")
-        code, reading = cf.vx_reading(p, "in-memory.vx5proj", "Preset 1")
-        built = ff.build_vx(snap, identity, dict(read, reading=reading))
-        assert "tw-L eq[5]" in dict(built["not_taken"]), built["not_taken"]
-        assert len(built["delta"]["channels"]["tw-L"]["eq"]) == 9, built["delta"]["channels"]["tw-L"]["eq"]
+        built = ff.build_vx(snap, identity, _vx_read_in_memory(cf, vx, _vx_switch_off_and_trim))
+        bands = built["delta"]["channels"]["tw-L"]["eq"]
+        assert len(bands) == 10 and [b for b in bands if b.get("bypass")] == [
+            {"type": "PK", "f": 1684.0, "gain_db": -4.2, "q": 6.19, "bypass": True}], bands
+        assert "tw-L eq[5]" not in dict(built["not_taken"]), built["not_taken"]
+        assert "Trim" in dict(built["notes"]).get("tw-R eq.trim_db", ""), built["notes"]
     finally:
         shutil.rmtree(top, ignore_errors=True)
 
@@ -4895,7 +4988,10 @@ def _selftest():
                   _check_compare_file_vx_delay_to_half_a_sample, _check_compare_file_vx_refusals,
                   _check_attest_from_file_vx_records_the_file, _check_file_preset_is_for_a_vx5proj_and_from_file_only,
                   _check_propose_from_file_vx_round_trips_through_compare_file,
-                  _check_propose_from_file_vx_keeps_what_it_cannot_map, _check_no_verb_writes_a_vx5proj):
+                  _check_propose_from_file_vx_keeps_what_it_cannot_map, _check_no_verb_writes_a_vx5proj,
+                  _check_compare_file_vx_bypass_is_the_files_band_switch,
+                  _check_vx_reader_notes_reach_compare_attest_and_propose,
+                  _check_attest_from_file_vx_names_the_preset_beside_a_note):
         try:
             check()
         except AssertionError as exc:
@@ -5227,6 +5323,8 @@ def _from_file_main(history, cmd, path, rest, opts, registry, preset):
     print(ff.model_line(got["device"], pct6=_compare_file().reader_for(path, f"{cmd} --from-file") == "helix_pct6"))
     if got.get("file_preset"):
         print(f"file preset: {got['file_preset']}")
+    for line in got.get("reader_notes") or ():
+        print(f"read: {line}")
     print()
     if cmd == "attest":
         source, counts = got["source_file"], got["counts"]

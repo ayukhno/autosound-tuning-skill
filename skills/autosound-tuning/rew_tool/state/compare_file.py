@@ -1507,7 +1507,6 @@ def compare_vx_doc(journal, project, name, file_preset=None):
 VX_TOL_MS = 1 / 192
 VX_NO_PHASE = "this model has no phase control: a polarity switch and an all-pass only"
 VX_NO_SWITCH = "the file decodes no such switch"
-VX_NO_BYPASS = "a band switched off in the file is not read, so no bypass is compared"
 VX_LOW_SHELF = ("band 0 is read as a low shelf because the file sets Low_Shelf=1; that the flag works on band 0 is not "
                 "confirmed on TüN's screen")
 VX_NO_SETTING = "the file decodes no such setting"
@@ -1545,6 +1544,11 @@ def vx_delay_unknown(o):
         return ("the file's total delay is %d samples (%.4f ms), over the %d the DSP plays: the DSP clamps it, and what "
                 "it plays is not in the file" % (o["delay_samples"], o["delay_ms"], _jl().MAX_SAMPLES))
     return None
+
+
+def vx_delay_notes(reading):
+    """`[(row id, note)]`: each output whose delay the reader rounded onto the 96 kHz grid, as it said so."""
+    return [(o["row_id"], o["delay_note"]) for o in reading["outputs"] if o.get("delay_note")]
 
 
 def vx_leg_undecoded(have):
@@ -1610,22 +1614,37 @@ def vx_pair_bands(want_bands, active):
     return pairs, [b for b in active if b["index"] not in claimed]
 
 
+def vx_trim_unknown(o):
+    """Why an output's EQ gains are not read as all of it, or None: a nonzero EQ `Trim`, which the reader does not
+    decode."""
+    trim = o["eq"]["trim_db"]
+    if trim:
+        return ("the file's EQ Trim is %g, which this reader does not decode: the bands' gains are read without it"
+                % trim)
+    return None
+
+
 def _vx_eq_rows(code, row, o, preset_id):
     eq = o["eq"]
-    active = eq["active"]
+    # the bands that hold a gain, on or switched off on their own (`Band/@Enabled`, the file's bypass)
+    bands = sorted(eq["active"] + eq["bypassed"], key=lambda b: b["index"])
     skipped = [b for b in eq["bands"] if b["state"] == "skipped" and b["gain_db"] != 0]
     out = []
+    eq_path = _vx_band_path(o, preset_id, 0).rsplit("/Band", 1)[0]
+    trim = vx_trim_unknown(o)
+    if trim:
+        out.append(_said("eq.trim_db", code, None, eq["trim_db"], "unknown", trim, category="audio",
+                         path=eq_path + "/@Trim"))
     for b in skipped:
         out.append(_said("eq[%d]" % b["index"], code, None, _vx_band_text(b), "unknown", "the file's band %s"
-                         % b["why"].replace("hold ", "holds ").replace("are ", "is ").replace("belong ", "belongs "),
+                         % b["why"].replace("hold ", "holds ").replace("belong ", "belongs "),
                          category="audio", path=_vx_band_path(o, preset_id, b["index"])))
     if row.get("eq") is None:
-        if active:
-            out.append(_said("eq", code, None, [_vx_band_text(b) for b in active], "unknown",
-                             "the version does not record this channel's EQ", category="audio",
-                             path=_vx_band_path(o, preset_id, active[0]["index"]).rsplit("/Band", 1)[0]))
+        if bands:
+            out.append(_said("eq", code, None, [_vx_band_text(b) for b in bands], "unknown",
+                             "the version does not record this channel's EQ", category="audio", path=eq_path))
         return out
-    pairs, left = vx_pair_bands(row["eq"], active)
+    pairs, left = vx_pair_bands(row["eq"], bands)
     for band, found in pairs:
         if found is None:
             f = band.get("f") if isinstance(band, dict) else None
@@ -1651,10 +1670,12 @@ def _vx_eq_rows(code, row, o, preset_id):
         else:
             out.append(_said(name + ".q", code, None, round(found["q"], 4), "unknown",
                              "the version records no Q for this band", category="audio", path=path))
-        if band.get("bypass"):
-            out.append(_said(name + ".bypass", code, True, None, "unknown", VX_NO_BYPASS, category="audio", path=path))
+        if band.get("bypass") or found["state"] == "bypassed":
+            out.append(_pr_equal(name + ".bypass", code, bool(band.get("bypass")), found["state"] == "bypassed",
+                                 path + "/@Enabled"))
     for found in left:
-        out.append(_said("eq[%d]" % found["index"], code, None, _vx_band_text(found), "differs",
+        out.append(_said("eq[%d]" % found["index"], code, None, _vx_band_text(found)
+                         + (" (switched off)" if found["state"] == "bypassed" else ""), "differs",
                          "the version holds no such band", category="audio",
                          path=_vx_band_path(o, preset_id, found["index"])))
     return out
@@ -1790,6 +1811,9 @@ def vx_device(reading):
     note = ("file preset %r (ID %s) of %d: %s; delays in samples at 96 kHz, the unit's rate (the file states none); "
             "levels in TüN's screen numbers (the file's + 12 dB); `saved` is the file's Mod_Date, a date only"
             % (p["name"], p["id"], len(reading["presets"]), ", ".join(reading["presets"])))
+    rounded = vx_delay_notes(reading)
+    if rounded:
+        note += "; " + "; ".join("%s: %s" % pair for pair in rounded)
     return {"dev": d["dev"], "name": d["name"], "verified": False, "clock_hz": d["rate_hz"], "clock_assumed_hz": None,
             "layout": d["layout"], "note": note}
 

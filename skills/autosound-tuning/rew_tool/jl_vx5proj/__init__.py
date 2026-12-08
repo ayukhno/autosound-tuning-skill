@@ -200,6 +200,10 @@ def read_project(path):
     if not is_project_path(name):
         raise VxError("model", "%s is not a %s file: this reader reads JL Audio VX700/5 projects" % (name, EXTENSION))
     try:
+        size = os.path.getsize(path)
+        if size > MAX_BYTES:            # said before anything is hashed: a size is no change (`changed`)
+            raise VxError("format", "the file is %d bytes, over %d MiB: no project TüN saves"
+                          % (size, MAX_BYTES // (1024 * 1024)))
         before = _sha256(path)
         data = _read_bytes(path)
         after = _sha256(path)
@@ -270,10 +274,11 @@ def _equalizer(root, preset_id, cls, idx):
 
 
 def _eq(node, row_id):
-    """The output's EQ: every band read, `active` the ones that do something, `skipped` `[(index, why)]`."""
+    """The output's EQ: every band read, `active` the ones that do something, `bypassed` the ones switched off on their
+    own (`Band/@Enabled="0"`) that hold a gain -- TüN's per-band switch, read as a bypass --, `skipped`
+    `[(index, why)]`. An output with no EQ in the preset is a `format` refusal."""
     if node is None:
-        return {"enabled": None, "low_shelf": False, "high_shelf": False, "trim_db": None, "bands": [], "active": [],
-                "skipped": [], "missing": True}
+        raise VxError("format", "%s: the file holds no EQ (Equalizer) for this output in this preset" % row_id)
     on = node.get("Enabled") != "0"
     low, high = node.get("Low_Shelf") == "1", node.get("High_Shelf") == "1"
     bands, skipped = [], []
@@ -290,19 +295,19 @@ def _eq(node, row_id):
                 "why": None}
         if freq == 0 or q == 0:
             band.update(state="skipped", why="hold no frequency or no Q (Freq=0 or Q=0): not read")
-        elif not band["enabled"]:
-            band.update(state="skipped", why="are switched off (Enabled=0): not read")
         elif not on:
             band.update(state="skipped", why="belong to an EQ switched off (Enabled=0): not read")
         elif gain == 0:
             band["state"] = "neutral"
+        elif not band["enabled"]:
+            band["state"] = "bypassed"
         if band["state"] == "skipped":
             skipped.append((index, band["why"]))
         bands.append(band)
     trim = node.get("Trim")
     return {"enabled": on, "low_shelf": low, "high_shelf": high, "trim_db": _number(node, "Trim", row_id + " EQ")
             if trim is not None else None, "bands": bands, "active": [b for b in bands if b["state"] == "configured"],
-            "skipped": skipped, "missing": False}
+            "bypassed": [b for b in bands if b["state"] == "bypassed"], "skipped": skipped}
 
 
 def _sources(root, preset_id, cls, idx):
@@ -351,18 +356,18 @@ def interpret(project, file_preset=None):
         exact = extra_ms * SAMPLES_PER_MS
         extra = int(round(exact))
         rounded = abs(exact - extra) > 1e-3
+        said = []
         if rounded:
-            notes.append("%s: Extra_Delay %g ms is %.1f samples at 96 kHz, off the grid: rounded to %d samples "
-                         "(%.4f ms)" % (row_id, extra_ms, exact, extra, extra / SAMPLES_PER_MS))
+            said.append("Extra_Delay %g ms is %.1f samples at 96 kHz, off the grid: rounded to %d samples (%.4f ms)"
+                        % (extra_ms, exact, extra, extra / SAMPLES_PER_MS))
         dist = int(round(inches * SAMPLES_PER_INCH))
         if abs(inches * SAMPLES_PER_INCH - dist) > 1e-3:
-            notes.append("%s: Distance %g in is %.2f samples, off the grid: rounded to %d" % (
-                row_id, inches, inches * SAMPLES_PER_INCH, dist))
+            said.append("Distance %g in is %.2f samples, off the grid: rounded to %d" % (
+                inches, inches * SAMPLES_PER_INCH, dist))
+        notes += ["%s: %s" % (row_id, text) for text in said]
         ap_on = s.get("All_Pass_Mode") not in (None, "off")
         sources = _sources(root, pid, cls, idx)
         eq = _eq(_equalizer(root, pid, cls, idx), row_id)
-        if eq["missing"]:
-            notes.append("%s: the file holds no EQ for this output in this preset" % row_id)
         if eq["trim_db"]:
             notes.append("%s: the EQ's Trim is %g, not decoded" % (row_id, eq["trim_db"]))
         rows.append({
@@ -370,7 +375,7 @@ def interpret(project, file_preset=None):
             "level_file_db": _plain(level), "level_db": _plain(level + SCREEN_OFFSET_DB),
             "polarity": {"1": "NORM", "0": "INV"}.get(s.get("Positive")),
             "distance_in": inches, "distance_samples": dist, "extra_delay_ms": extra_ms, "extra_samples": extra,
-            "extra_rounded": rounded, "delay_samples": None, "delay_ms": None, "clamped": False,
+            "extra_rounded": rounded, "delay_note": "; ".join(said) or None, "delay_samples": None, "delay_ms": None, "clamped": False,
             "high_pass": _leg(s, "High_Pass_Filter", row_id), "low_pass": _leg(s, "Low_Pass_Filter", row_id),
             "all_pass": {"mode": s.get("All_Pass_Mode"), "on": ap_on,
                          "frequency_hz": _number(s, "All_Pass_F", row_id) if ap_on else None,
@@ -399,7 +404,12 @@ def interpret(project, file_preset=None):
             notes.append("%s: EQ band%s %s %s" % (r["row_id"], "s" if sum(w == why for _i, w in r["eq"]["skipped"]) > 1
                                                  else "", ", ".join(str(i) for i, w in r["eq"]["skipped"] if w == why),
                                                  why))
-        if any(b["shelf_unconfirmed"] and b["state"] == "configured" for b in r["eq"]["bands"]):
+        if r["eq"]["bypassed"]:
+            notes.append("%s: EQ band%s %s switched off on %s own (Enabled=0): read as bypassed" % (
+                r["row_id"], "s" if len(r["eq"]["bypassed"]) > 1 else "",
+                ", ".join(str(b["index"]) for b in r["eq"]["bypassed"]),
+                "their" if len(r["eq"]["bypassed"]) > 1 else "its"))
+        if any(b["shelf_unconfirmed"] and b["state"] in ("configured", "bypassed") for b in r["eq"]["bands"]):
             notes.append("%s: band 0 is read as a low shelf (Low_Shelf=1); that the flag works on band 0 is not "
                          "confirmed on TüN's screen" % r["row_id"])
     off = [r["row_id"] for r in rows if not r["all_pass"]["on"]]

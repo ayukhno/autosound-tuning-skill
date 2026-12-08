@@ -209,8 +209,8 @@ def _check_crossovers():
 
 def _check_eq_shelves_and_skips():
     """`High_Shelf` makes band 9 a high shelf whatever its frequency; `Low_Shelf` band 0 a low shelf, said unconfirmed;
-    bands of no frequency or no Q (`Freq=0`/`Q=0`) and bands switched off are skipped and named; a 0 dB band does
-    nothing."""
+    bands of no frequency or no Q (`Freq=0`/`Q=0`) are skipped and named; a 0 dB band does nothing (a band switched
+    off on its own is read bypassed: `_check_a_band_switched_off_is_read_bypassed`)."""
     r = interpret(read_project(TUN), "Preset 1")
     a1 = _out(r, "Analog 1")["eq"]
     b0 = next(b for b in a1["bands"] if b["index"] == 0)
@@ -300,6 +300,67 @@ def _check_xml_with_entities_is_refused():
         assert exc.kind == "model", exc.kind
     else:
         raise AssertionError("a name that is not a .vx5proj was read")
+
+
+def _eq_node(project, preset_id, cls, idx):
+    return next(e for pr in project.root.find("Equalizers") if pr.get("Preset_Id") == preset_id
+                for e in pr if e.get("Class") == cls and e.get("Local_Index") == str(idx))
+
+
+def _check_a_band_switched_off_is_read_bypassed():
+    """A band of the file switched off on its own (`Band/@Enabled="0"`, with a frequency and a Q) is read, `bypassed`:
+    neither active nor skipped, its values kept, said in the notes. Changed on the parsed tree in memory."""
+    p = read_project(TUN)
+    band = next(b for b in _eq_node(p, "0", "analog", 3) if b.get("Index") == "5")
+    band.set("Enabled", "0")
+    r = interpret(p, "Preset 1")
+    eq = _out(r, "Analog 4")["eq"]
+    b5 = next(b for b in eq["bands"] if b["index"] == 5)
+    assert (b5["state"], b5["enabled"], b5["gain_db"]) == ("bypassed", False, -4.2), b5
+    assert [b["index"] for b in eq["bypassed"]] == [5], eq["bypassed"]
+    assert 5 not in [b["index"] for b in eq["active"]] and 5 not in [i for i, _w in eq["skipped"]], eq
+    assert any("Analog 4" in n and "bypassed" in n for n in r["notes"]), r["notes"]
+
+
+def _check_a_missing_equalizer_is_a_format_error():
+    """An output with no `Equalizer` in the preset is a `format` refusal, as a missing `Settings` is -- never an empty
+    EQ. The node is removed from the parsed tree in memory."""
+    p = read_project(TUN)
+    node = _eq_node(p, "0", "analog", 3)
+    next(pr for pr in p.root.find("Equalizers") if pr.get("Preset_Id") == "0").remove(node)
+    try:
+        interpret(p, "Preset 1")
+    except VxError as exc:
+        assert exc.kind == "format" and "Analog 4" in str(exc), (exc.kind, str(exc))
+    else:
+        raise AssertionError("an output with no EQ was read")
+
+
+def _check_a_file_over_the_limit_is_format_not_changed():
+    """A file over the size limit is `format` (exit 2), said before anything is hashed -- not `changed` (exit 3). The
+    limit is lowered in memory; the file is not touched."""
+    pkg = _pkg()
+    real = pkg.MAX_BYTES
+    pkg.MAX_BYTES = 1024
+    try:
+        try:
+            read_project(TUN)
+        except VxError as exc:
+            assert exc.kind == "format", exc.kind
+        else:
+            raise AssertionError("a file over the limit was read")
+        assert main(["read", TUN]) == 2
+    finally:
+        pkg.MAX_BYTES = real
+
+
+def _check_a_rounded_delay_is_said_on_its_output():
+    """The note that an off-grid delay was rounded is on the output itself (`delay_note`), so compare-file, attest and
+    propose can say it; an output on the grid has none."""
+    r = interpret(read_project(SAMPLE), "Preset 2")
+    a5 = _out(r, "Analog 5")
+    assert a5["delay_note"] and "rounded to 134 samples" in a5["delay_note"], a5["delay_note"]
+    assert _out(r, "Analog 1")["delay_note"] is None, _out(r, "Analog 1")["delay_note"]
 
 
 def _check_a_change_while_read_is_refused():
@@ -400,7 +461,9 @@ def selftest():
               _check_a_total_past_the_limit_is_flagged_clamped, _check_the_mapping_reaches_l_hi, _check_crossovers,
               _check_eq_shelves_and_skips, _check_routing_and_all_pass_are_named, _check_another_device_type_is_refused,
               _check_xml_with_entities_is_refused, _check_a_change_while_read_is_refused, _check_the_command_line,
-              _check_the_credit_and_the_warnings, _check_never_writes, _check_reading_leaves_the_files_as_they_were)
+              _check_the_credit_and_the_warnings, _check_never_writes, _check_reading_leaves_the_files_as_they_were,
+              _check_a_band_switched_off_is_read_bypassed, _check_a_missing_equalizer_is_a_format_error,
+              _check_a_file_over_the_limit_is_format_not_changed, _check_a_rounded_delay_is_said_on_its_output)
     failures = []
     for check in checks:
         try:

@@ -652,29 +652,29 @@ def _vx_leg(have, base_leg, side):
     return {"f": have["frequency_hz"], "type": have["family"], "slope": have["slope_db_oct"]}, None
 
 
-def _vx_bands(o, row, code, kept, notes):
-    """`(bands, not taken)` for a `.vx5proj` output: every active band of the preset -- type, f, gain, Q, and no `i`:
-    TüN re-sorts the bands, so its index is no identity -- and the bands it does not take with why (switched off in the
-    file, holding a gain). The file decodes no bypass: a base band that is bypassed keeps its `bypass` on the band the
-    file gives at its type and frequency (`compare_file.vx_pair_bands`, the pairing compare-file uses), named. A low
-    shelf is taken short: band 0 as a shelf is not confirmed."""
+def _vx_bands(o, code, notes):
+    """`(bands, not taken)` for a `.vx5proj` output: every band of the preset that holds a gain -- type, f, gain, Q,
+    and no `i`: TüN re-sorts the bands, so its index is no identity --, `bypass: true` on one the file switches off on
+    its own (`Band/@Enabled="0"`, the file's own bypass; a base band's bypass is never carried); and the bands it does
+    not take with why (no frequency or no Q, or the whole EQ switched off), holding a gain. A low shelf, and the bands
+    of an EQ whose Trim the reader does not decode, are taken short."""
     cf = _compare_file()
-    held = [b for b in (row.get("eq") if isinstance(row.get("eq"), list) else []) if isinstance(b, dict)]
+    eq = o["eq"]
     skipped = [("%s eq[%d]" % (code, b["index"]), "the file's band %s; it holds %+g dB" % (b["why"], b["gain_db"]))
-               for b in o["eq"]["bands"] if b["state"] == "skipped" and b["gain_db"] != 0]
-    active = o["eq"]["active"]
-    taken = {}
-    for b in active:
-        taken[b["index"]] = {"type": b["type"], "f": round(b["frequency_hz"], 4), "gain_db": round(b["gain_db"], 4),
-                             "q": round(b["q"], 4)}
+               for b in eq["bands"] if b["state"] == "skipped" and b["gain_db"] != 0]
+    bands = []
+    for b in sorted(eq["active"] + eq["bypassed"], key=lambda b: b["index"]):
+        band = {"type": b["type"], "f": round(b["frequency_hz"], 4), "gain_db": round(b["gain_db"], 4),
+                "q": round(b["q"], 4)}
+        if b["state"] == "bypassed":
+            band["bypass"] = True
+        bands.append(band)
         if b["type"] == "LSH":
             notes.append(("%s eq[%d]" % (code, b["index"]), cf.VX_LOW_SHELF))
-    pairs, _left = cf.vx_pair_bands([b for b in held if b.get("bypass")], active)
-    for _base, found in pairs:
-        if found is not None:
-            taken[found["index"]]["bypass"] = True
-            kept.append(("%s eq[%d].bypass" % (code, found["index"]), cf.VX_NO_BYPASS))
-    return [taken[i] for i in sorted(taken)], skipped
+    trim = cf.vx_trim_unknown(o)
+    if trim:
+        notes.append(("%s eq.trim_db" % code, trim))
+    return bands, skipped
 
 
 def build_vx(snap, identity, read):
@@ -683,9 +683,10 @@ def build_vx(snap, identity, read):
     CONTRACT.md item 13 compares there: the level in TüN's screen numbers (to 0.01 dB), the total delay (to 0.01 ms,
     inside half a sample), the polarity, both legs (OFF null) and the EQ bands (type, f, gain, Q; no slot). Kept from the
     base and named, with compare-file's reasons: a delay the DSP clamps, the mute, the phase, `off`, `eq_bypass`, a
-    band's `bypass` (carried onto the file's band), a leg of a type the reader does not decode, every preset setting,
-    and every row on no output. Not taken, named: a silent output's routing, an all-pass that is on, a band switched off
-    in the file, an output no row is on. Taken short: a low shelf."""
+    leg of a type the reader does not decode, every preset setting, and every row on no output. A band's `bypass` is
+    the file's (`Band/@Enabled`). Not taken, named: a silent output's routing, an all-pass that is on, a band of no
+    frequency or Q, or of an EQ switched off, an output no row is on. Taken short: a low shelf, a delay rounded onto
+    the 96 kHz grid, the bands of an EQ whose Trim is not decoded."""
     st = _state()
     cf = _compare_file()
     reading = read["reading"]
@@ -705,6 +706,8 @@ def build_vx(snap, identity, read):
             why["ta_ms"] = clamped
         else:
             fields["ta_ms"] = round(o["delay_ms"], 2)
+            if o.get("delay_note"):
+                notes.append(("%s ta_ms" % code, o["delay_note"]))
         fields["polarity"] = o["polarity"]
         if "phase_deg" in row:
             why["phase_deg"] = cf.VX_NO_PHASE
@@ -723,7 +726,7 @@ def build_vx(snap, identity, read):
                 fields[leg] = row[leg]
             else:
                 fields[leg] = value
-        bands, skipped = _vx_bands(o, row, code, kept, notes)
+        bands, skipped = _vx_bands(o, code, notes)
         if bands or "eq" in row:
             fields["eq"] = bands
         not_taken += skipped
