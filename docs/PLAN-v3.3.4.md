@@ -1,8 +1,8 @@
 # PLAN v3.3.4 · JL Audio VX700/5: profile and a read-only `.vx5proj` reader (hub #351, RES-028)
 
 The Arbiter's decision, 2026-12-07: hub #351 is **urgent**, built as its own patch v3.3.4 outside a wave milestone
-(W-14 is in its collection). **Status: plan revised 2026-12-08 after Fable's review; nothing built; the planning is
-closed (the Arbiter's word).** Branch `patch-2026-12-07` when the build starts, without the engine (the PR carries
+(W-14 is in its collection). **Status: released 2026-12-08** — PR #223 (CI green on all five jobs), `main` and the tag `v3.3.4` at `a0034c3`,
+the release Latest with the credit in its notes; hub #351 closed, #352 (TCC) told. Branch `patch-2026-12-07` when the build starts, without the engine (the PR carries
 `Engine: none`). Item `docs/TODO.md` S-139 tracks it. TCC's half: hub #352 (SKL-094, `to:tcc`).
 
 After a `/clear`: read this file, hub #351 (`gh issue view 351 --repo ayukhno/autosound-hub`) and the study
