@@ -276,7 +276,8 @@ def _equalizer(root, preset_id, cls, idx):
 def _eq(node, row_id):
     """The output's EQ: every band read, `active` the ones that do something, `bypassed` the ones switched off on their
     own (`Band/@Enabled="0"`) that hold a gain -- TüN's per-band switch, read as a bypass --, `skipped`
-    `[(index, why)]`. An output with no EQ in the preset is a `format` refusal."""
+    `[(index, why)]`; `enabled` false when the whole EQ is switched off, its bands read as stored. An output with no EQ
+    in the preset is a `format` refusal."""
     if node is None:
         raise VxError("format", "%s: the file holds no EQ (Equalizer) for this output in this preset" % row_id)
     on = node.get("Enabled") != "0"
@@ -294,9 +295,7 @@ def _eq(node, row_id):
                 "enabled": b.get("Enabled") != "0", "shelf_unconfirmed": kind == "LSH", "state": "configured",
                 "why": None}
         if freq == 0 or q == 0:
-            band.update(state="skipped", why="hold no frequency or no Q (Freq=0 or Q=0): not read")
-        elif not on:
-            band.update(state="skipped", why="belong to an EQ switched off (Enabled=0): not read")
+            band.update(state="skipped", why="no frequency or no Q (Freq=0 or Q=0), not read")
         elif gain == 0:
             band["state"] = "neutral"
         elif not band["enabled"]:
@@ -401,9 +400,12 @@ def interpret(project, file_preset=None):
             if why not in whys:
                 whys.append(why)
         for why in whys:
-            notes.append("%s: EQ band%s %s %s" % (r["row_id"], "s" if sum(w == why for _i, w in r["eq"]["skipped"]) > 1
-                                                 else "", ", ".join(str(i) for i, w in r["eq"]["skipped"] if w == why),
-                                                 why))
+            notes.append("%s: EQ band%s %s: %s" % (r["row_id"], "s" if sum(w == why for _i, w in r["eq"]["skipped"]) > 1
+                                                  else "", ", ".join(str(i) for i, w in r["eq"]["skipped"] if w == why),
+                                                  why))
+        if not r["eq"]["enabled"]:
+            notes.append("%s: the EQ is switched off as a whole (Equalizer Enabled=0): its bands are read as stored "
+                         "and do nothing while it is off" % r["row_id"])
         if r["eq"]["bypassed"]:
             notes.append("%s: EQ band%s %s switched off on %s own (Enabled=0): read as bypassed" % (
                 r["row_id"], "s" if len(r["eq"]["bypassed"]) > 1 else "",

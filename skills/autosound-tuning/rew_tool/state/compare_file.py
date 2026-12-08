@@ -1507,6 +1507,13 @@ def compare_vx_doc(journal, project, name, file_preset=None):
 VX_TOL_MS = 1 / 192
 VX_NO_PHASE = "this model has no phase control: a polarity switch and an all-pass only"
 VX_NO_SWITCH = "the file decodes no such switch"
+VX_EQ_OFF = ("the file's EQ is switched off as a whole (Equalizer Enabled=0): its bands do nothing, so none is "
+             "compared")
+
+
+def vx_skipped_text(band):
+    """Why a band of the file is not read, as a sentence: "the file's band has no frequency or no Q ..."."""
+    return "the file's band has %s" % band["why"]
 VX_LOW_SHELF = ("band 0 is read as a low shelf because the file sets Low_Shelf=1; that the flag works on band 0 is not "
                 "confirmed on TüN's screen")
 VX_NO_SETTING = "the file decodes no such setting"
@@ -1636,8 +1643,7 @@ def _vx_eq_rows(code, row, o, preset_id):
         out.append(_said("eq.trim_db", code, None, eq["trim_db"], "unknown", trim, category="audio",
                          path=eq_path + "/@Trim"))
     for b in skipped:
-        out.append(_said("eq[%d]" % b["index"], code, None, _vx_band_text(b), "unknown", "the file's band %s"
-                         % b["why"].replace("hold ", "holds ").replace("belong ", "belongs "),
+        out.append(_said("eq[%d]" % b["index"], code, None, _vx_band_text(b), "unknown", vx_skipped_text(b),
                          category="audio", path=_vx_band_path(o, preset_id, b["index"])))
     if row.get("eq") is None:
         if bands:
@@ -1645,6 +1651,19 @@ def _vx_eq_rows(code, row, o, preset_id):
                              "the version does not record this channel's EQ", category="audio", path=eq_path))
         return out
     pairs, left = vx_pair_bands(row["eq"], bands)
+    if not eq["enabled"]:
+        # the whole EQ is off: what it stores does nothing, so no band of the version is held against it
+        for band, found in pairs:
+            label = ("eq[%d]" % found["index"]) if found is not None else "eq %s %s Hz" % (
+                band.get("type") if isinstance(band, dict) else band,
+                "%g" % band["f"] if isinstance(band, dict) and isinstance(band.get("f"), (int, float)) else None)
+            out.append(_said(label, code, band, _vx_band_text(found) if found is not None else None, "unknown",
+                             VX_EQ_OFF, category="audio",
+                             path=_vx_band_path(o, preset_id, found["index"]) if found is not None else eq_path))
+        for found in left:
+            out.append(_said("eq[%d]" % found["index"], code, None, _vx_band_text(found), "unknown", VX_EQ_OFF,
+                             category="audio", path=_vx_band_path(o, preset_id, found["index"])))
+        return out
     for band, found in pairs:
         if found is None:
             f = band.get("f") if isinstance(band, dict) else None
@@ -1720,9 +1739,14 @@ def _vx_channel_rows(code, row, o, preset_id):
                          "this output is %s" % ("fed by %d mixer input%s" % (len(o["sources"]), "s" if len(
                              o["sources"]) > 1 else "") if o["routed"] else "fed by no mixer input: silent"),
                          category="audio"))
-    for field in ("off", "eq_bypass"):
-        if row.get(field) is not None:
-            out.append(_said(field, code, row[field], None, "unknown", VX_NO_SWITCH, category="audio"))
+    if row.get("off") is not None:
+        out.append(_said("off", code, row["off"], None, "unknown", VX_NO_SWITCH, category="audio"))
+    at = _vx_band_path(o, preset_id, 0).rsplit("/Band", 1)[0] + "/@Enabled"
+    if row.get("eq_bypass") is not None:
+        out.append(_pr_equal("eq_bypass", code, bool(row["eq_bypass"]), not o["eq"]["enabled"], at))
+    elif not o["eq"]["enabled"]:
+        out.append(_said("eq_bypass", code, None, True, "unknown", "the file's EQ is switched off as a whole; the "
+                         "version does not record the switch", category="audio", path=at))
     if not o["routed"]:
         out.append(_said("routing", code, None, "silent", "unknown", "no mixer input feeds this output in this "
                          "preset: it is silent, and the journal records no routing", category="audio",

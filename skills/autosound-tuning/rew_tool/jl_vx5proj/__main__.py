@@ -363,6 +363,43 @@ def _check_a_rounded_delay_is_said_on_its_output():
     assert _out(r, "Analog 1")["delay_note"] is None, _out(r, "Analog 1")["delay_note"]
 
 
+def _check_one_preset_needs_no_name_and_a_shared_name_is_refused():
+    """A file of one preset is read with no name; a name two presets share is refused, `file_preset`, the names
+    listed -- never one of them picked. Both made on the parsed tree in memory."""
+    pkg = _pkg()
+    p = read_project(TUN)
+    group = p.root.find("Presets/Enabled")
+    for node in [n for n in group.findall("Preset") if n.get("Name") != "Preset 1"]:
+        group.remove(node)
+    p.presets = pkg._presets(p.root)
+    r = interpret(p)
+    assert r["preset"] == {"id": "0", "name": "Preset 1"} and r["presets"] == ["Preset 1"], (r["preset"], r["presets"])
+    p = read_project(TUN)
+    next(n for n in p.root.iter("Preset") if n.get("Name") == "Preset 2").set("Name", "Preset 1")
+    p.presets = pkg._presets(p.root)
+    try:
+        interpret(p, "Preset 1")
+    except VxError as exc:
+        assert exc.kind == "file_preset" and "2 presets named" in str(exc), (exc.kind, str(exc))
+        assert exc.presets == ["Preset 1", "Preset 1", "Preset 3", "Preset 4", "Preset 5", "Preset 6"], exc.presets
+    else:
+        raise AssertionError("a name two presets share was read")
+
+
+def _check_an_eq_switched_off_keeps_its_bands():
+    """An EQ switched off as a whole (`Equalizer/@Enabled="0"`) is `enabled: false` and keeps its bands read as they
+    are stored -- not skipped: what is stored comes back when it is switched on --, said in the notes. A skipped band's
+    reason reads as a phrase of its own. Changed on the parsed tree in memory."""
+    p = read_project(TUN)
+    _eq_node(p, "0", "analog", 0).set("Enabled", "0")
+    r = interpret(p, "Preset 1")
+    eq = _out(r, "Analog 1")["eq"]
+    assert eq["enabled"] is False and len(eq["active"]) == 10 and eq["skipped"] == [], eq
+    assert any("Analog 1" in n and "EQ is switched off" in n for n in r["notes"]), r["notes"]
+    sp = _out(r, "S/PDIF out 1")["eq"]
+    assert all(why.startswith("no frequency or no Q") for _i, why in sp["skipped"]), sp["skipped"]
+
+
 def _check_a_change_while_read_is_refused():
     """The file is hashed before it is read and after: bytes that are not what was hashed are `changed` (exit 3). The
     change is made in memory, the read made to return other bytes; the file is not touched."""
@@ -463,7 +500,8 @@ def selftest():
               _check_xml_with_entities_is_refused, _check_a_change_while_read_is_refused, _check_the_command_line,
               _check_the_credit_and_the_warnings, _check_never_writes, _check_reading_leaves_the_files_as_they_were,
               _check_a_band_switched_off_is_read_bypassed, _check_a_missing_equalizer_is_a_format_error,
-              _check_a_file_over_the_limit_is_format_not_changed, _check_a_rounded_delay_is_said_on_its_output)
+              _check_a_file_over_the_limit_is_format_not_changed, _check_a_rounded_delay_is_said_on_its_output,
+              _check_one_preset_needs_no_name_and_a_shared_name_is_refused, _check_an_eq_switched_off_keeps_its_bands)
     failures = []
     for check in checks:
         try:

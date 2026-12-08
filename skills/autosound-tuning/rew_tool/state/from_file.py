@@ -656,11 +656,11 @@ def _vx_bands(o, code, notes):
     """`(bands, not taken)` for a `.vx5proj` output: every band of the preset that holds a gain -- type, f, gain, Q,
     and no `i`: TüN re-sorts the bands, so its index is no identity --, `bypass: true` on one the file switches off on
     its own (`Band/@Enabled="0"`, the file's own bypass; a base band's bypass is never carried); and the bands it does
-    not take with why (no frequency or no Q, or the whole EQ switched off), holding a gain. A low shelf, and the bands
+    not take with why (no frequency or no Q), holding a gain. A low shelf, and the bands
     of an EQ whose Trim the reader does not decode, are taken short."""
     cf = _compare_file()
     eq = o["eq"]
-    skipped = [("%s eq[%d]" % (code, b["index"]), "the file's band %s; it holds %+g dB" % (b["why"], b["gain_db"]))
+    skipped = [("%s eq[%d]" % (code, b["index"]), "%s; it holds %+g dB" % (cf.vx_skipped_text(b), b["gain_db"]))
                for b in eq["bands"] if b["state"] == "skipped" and b["gain_db"] != 0]
     bands = []
     for b in sorted(eq["active"] + eq["bypassed"], key=lambda b: b["index"]):
@@ -682,10 +682,10 @@ def build_vx(snap, identity, read):
     row reaches its output by compare-file's rule (`compare_file.vx_reach`, the profile's row ids) and takes what
     CONTRACT.md item 13 compares there: the level in TüN's screen numbers (to 0.01 dB), the total delay (to 0.01 ms,
     inside half a sample), the polarity, both legs (OFF null) and the EQ bands (type, f, gain, Q; no slot). Kept from the
-    base and named, with compare-file's reasons: a delay the DSP clamps, the mute, the phase, `off`, `eq_bypass`, a
-    leg of a type the reader does not decode, every preset setting, and every row on no output. A band's `bypass` is
-    the file's (`Band/@Enabled`). Not taken, named: a silent output's routing, an all-pass that is on, a band of no
-    frequency or Q, or of an EQ switched off, an output no row is on. Taken short: a low shelf, a delay rounded onto
+    base and named, with compare-file's reasons: a delay the DSP clamps, the mute, the phase, `off`, a leg of a type
+    the reader does not decode, every preset setting, and every row on no output. A band's `bypass` is the file's
+    (`Band/@Enabled`), and so is `eq_bypass` (`Equalizer/@Enabled`): an EQ switched off is banked with its bands. Not taken, named: a silent output's routing, an all-pass that is on, a band of no
+    frequency or Q, an output no row is on. Taken short: a low shelf, a delay rounded onto
     the 96 kHz grid, the bands of an EQ whose Trim is not decoded."""
     st = _state()
     cf = _compare_file()
@@ -713,9 +713,10 @@ def build_vx(snap, identity, read):
             why["phase_deg"] = cf.VX_NO_PHASE
         if "mute" in row:
             why["mute"] = "the file holds no mute switch"
-        for field in ("off", "eq_bypass"):
-            if field in row:
-                why[field] = cf.VX_NO_SWITCH
+        if "off" in row:
+            why["off"] = cf.VX_NO_SWITCH
+        if not o["eq"]["enabled"] or "eq_bypass" in row:
+            fields["eq_bypass"] = not o["eq"]["enabled"]     # the file's own switch for the whole EQ
         for leg, side in (("hp", "high_pass"), ("lp", "low_pass")):
             value, reason = _vx_leg(o[side], row.get(leg), leg)
             if reason:

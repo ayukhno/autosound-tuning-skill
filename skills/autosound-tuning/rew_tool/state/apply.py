@@ -4623,7 +4623,7 @@ def _check_attest_from_file_vx_records_the_file():
         assert source["pctool"] is None and source["device"] == "JL Audio VX700/5 (Dev vx_700_5)", source
         assert source["compared"] == ff.compared(expected), (source["compared"], ff.compared(expected))
         assert "w-R gain_db differs: journal -3, file 4.5" in source["compared"], source["compared"]
-        assert "Preset 1" in h.load("v_002").get("note", "") or "Preset 1" in json.dumps(h.load("v_002")), "no preset"
+        assert "file preset 'Preset 1'" in h.load("v_002")["note"], h.load("v_002").get("note")
         assert _tree_digest(_VX_DIR) == files, "attest wrote beside the shipped file"
     finally:
         shutil.rmtree(top, ignore_errors=True)
@@ -4838,6 +4838,99 @@ def _check_propose_from_file_vx_keeps_what_it_cannot_map():
         shutil.rmtree(top, ignore_errors=True)
 
 
+def _check_compare_file_vx_an_eq_switched_off():
+    """A whole EQ switched off (`Equalizer/@Enabled="0"`, set on the parsed tree in memory): `eq_bypass` is compared
+    with it -- unknown when the version does not record one, a match for `eq_bypass: true` --, and the version's bands
+    are `unknown`, the file's EQ switched off, never "the file holds no band". A skipped band's reason reads as a
+    sentence: "the file's band has no frequency ..."."""
+    import shutil
+    import tempfile
+    cf = _compare_file()
+    top = tempfile.mkdtemp(prefix="autosound_compare_vx_eq_off_")
+    try:
+        def off(p):
+            _vx_eq_node(p, "0", "analog", 0).set("Enabled", "0")
+            next(b for b in _vx_eq_node(p, "0", "analog", 3) if b.get("Index") == "6").set("Freq", "0")
+        project, vx = _vx_project(os.path.join(top, "a"))
+        read = _vx_read_in_memory(cf, vx, off)
+        code, got = cf.compare_vx_reading(cf.load_journal(project, "v_001"), read["reading"], read["name"])
+        rows = [r for r in got["rows"] if r["channel"] == "tw-R" and r["parameter"].startswith("eq")]
+        assert code == 0 and rows and not [r for r in rows if r["result"] != "unknown"], rows
+        assert all("switched off" in r["reason"] for r in rows if r["parameter"] != "eq_bypass"), rows
+        bypass = _row(got, "tw-R", "eq_bypass")
+        assert (bypass["result"], bypass["journal"], bypass["file"]) == ("unknown", None, True), bypass
+        skipped = _row(got, "tw-L", "eq[6]")
+        assert skipped["reason"].startswith("the file's band has no frequency or no Q"), skipped
+        project, vx = _vx_project(os.path.join(top, "b"), lambda s: s["channels"]["tw-R"].update(eq_bypass=True))
+        code, got = cf.compare_vx_reading(cf.load_journal(project, "v_001"), read["reading"], read["name"])
+        assert _row(got, "tw-R", "eq_bypass")["result"] == "match", _row(got, "tw-R", "eq_bypass")
+        code, got = cf.compare_vx_reading(cf.load_journal(project, "v_001"),
+                                          _vx_read_in_memory(cf, vx, lambda p: None)["reading"], "in-memory.vx5proj")
+        assert _row(got, "tw-R", "eq_bypass")["result"] == "differs", _row(got, "tw-R", "eq_bypass")
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+
+
+def _check_propose_from_file_vx_banks_an_eq_switched_off():
+    """`propose --from-file` on an output whose EQ the file switches off banks the file's bands with `eq_bypass: true`
+    -- never `eq: []` with the base's switch kept --, and compare-file of what it banks against that file has no row
+    that differs, `eq_bypass` a match. A skipped band is named in a sentence of its own."""
+    import shutil
+    import tempfile
+    cf, ff = _compare_file(), _from_file()
+    top = tempfile.mkdtemp(prefix="autosound_propose_vx_eq_off_")
+    try:
+        def off(p):
+            _vx_eq_node(p, "0", "analog", 0).set("Enabled", "0")
+            next(b for b in _vx_eq_node(p, "0", "analog", 3) if b.get("Index") == "6").set("Freq", "0")
+        project, vx = _vx_project(top, lambda s: s["channels"]["tw-R"].update(eq_bypass=False))
+        snap = _vx_history(project).load("v_001")
+        identity = _state.project_channels(project)
+        read = _vx_read_in_memory(cf, vx, off)
+        built = ff.build_vx(snap, identity, read)
+        tw = built["delta"]["channels"]["tw-R"]
+        assert tw["eq_bypass"] is True and len(tw["eq"]) == 10, tw
+        assert "tw-R eq_bypass" not in dict(built["kept"]), built["kept"]
+        why = dict(built["not_taken"])["tw-L eq[6]"]
+        assert why.startswith("the file's band has no frequency or no Q") and "belong" not in why, why
+        banked = json.loads(json.dumps(snap))
+        for key, fields in built["delta"]["channels"].items():
+            banked["channels"][key].update(fields)
+        code, got = cf.compare_vx_reading((banked, identity), read["reading"], read["name"])
+        differs = [(r["channel"], r["parameter"]) for r in got["rows"] if r["result"] == "differs"]
+        assert code == 0 and not differs, differs
+        assert _row(got, "tw-R", "eq_bypass")["result"] == "match", _row(got, "tw-R", "eq_bypass")
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+
+
+def _check_compare_file_vx_one_preset_and_a_shared_name():
+    """At the verbs' level: a file of one preset is compared with no `--file-preset`; a name two presets share is
+    exit 4, `file_preset`, the names in `file_presets`. Both made on the parsed tree in memory."""
+    import shutil
+    import tempfile
+    cf = _compare_file()
+    jl = cf._jl()
+    top = tempfile.mkdtemp(prefix="autosound_compare_vx_presets_")
+    try:
+        project, vx = _vx_project(top)
+        journal = cf.load_journal(project, "v_001")
+        code, p = cf.read_vx(vx)
+        group = p.root.find("Presets/Enabled")
+        for node in [n for n in group.findall("Preset") if n.get("Name") != "Preset 1"]:
+            group.remove(node)
+        p.presets = jl._presets(p.root)
+        code, got = cf.compare_vx_doc(journal, p, "in-memory.vx5proj", None)
+        assert code == 0 and "'Preset 1'" in got["device"]["note"], (code, got.get("error"))
+        code, p = cf.read_vx(vx)
+        next(n for n in p.root.iter("Preset") if n.get("Name") == "Preset 2").set("Name", "Preset 1")
+        p.presets = jl._presets(p.root)
+        code, got = cf.compare_vx_doc(journal, p, "in-memory.vx5proj", "Preset 1")
+        assert code == 4 and got["error"]["kind"] == "file_preset" and got["file_presets"].count("Preset 1") == 2, got
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+
+
 def _check_no_verb_writes_a_vx5proj():
     """No verb writes a `.vx5proj` (v3.3.4): compare-file, attest and propose `--from-file` run with every open of a
     path ending in `.vx5proj` watched -- `open`, `io.open`, `os.open` -- and none opens one to write, create or
@@ -4991,7 +5084,9 @@ def _selftest():
                   _check_propose_from_file_vx_keeps_what_it_cannot_map, _check_no_verb_writes_a_vx5proj,
                   _check_compare_file_vx_bypass_is_the_files_band_switch,
                   _check_vx_reader_notes_reach_compare_attest_and_propose,
-                  _check_attest_from_file_vx_names_the_preset_beside_a_note):
+                  _check_attest_from_file_vx_names_the_preset_beside_a_note,
+                  _check_compare_file_vx_an_eq_switched_off, _check_propose_from_file_vx_banks_an_eq_switched_off,
+                  _check_compare_file_vx_one_preset_and_a_shared_name):
         try:
             check()
         except AssertionError as exc:
