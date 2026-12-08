@@ -603,6 +603,26 @@ def read_pr_file(file_path):
                               "device": device, "warning": reading["warning"]}
 
 
+# ---------------------------------------------------------------------------------------------------- a .vx5proj (v3.3.4)
+
+def read_vx_file(file_path, file_preset=None):
+    """`(exit code, read)` for one preset of a JL Audio `.vx5proj`, as `read_file` for a `.pct6`: compare-file's own read
+    (`compare_file.read_vx`, hashed before and after by the reader) and its preset (`compare_file.vx_reading`) -- 2, 3
+    or 4 (`file_preset`: no preset named on a file of several, or one it does not hold) and the refusal, or 0 and
+    `{kind: "vx", name, path, reading, device, warning, file_preset}`."""
+    cf = _compare_file()
+    name = os.path.basename(file_path)
+    code, project = cf.read_vx(file_path)
+    if code != cf.EXIT_COMPARED:
+        return code, project
+    code, reading = cf.vx_reading(project, name, file_preset)
+    if code != cf.EXIT_COMPARED:
+        return code, reading
+    return cf.EXIT_COMPARED, {"kind": "vx", "name": name, "path": os.path.abspath(file_path), "reading": reading,
+                              "device": cf.vx_device(reading), "warning": reading["warning"],
+                              "file_preset": reading["preset"]["name"]}
+
+
 def _pr_leg(have, base_leg, side):
     """`(value, why)` for a `.PR15` crossover leg: `{f, type, slope}` in the reader's family names (`mosconi_pr.
     FAMILIES`, the journal's spelling), None for OFF -- or `{f, type, slope: "OFF"}` where the base holds that form --

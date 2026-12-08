@@ -206,7 +206,9 @@ a version without the field is valid.
   every band changed; `predict.chains_from_snapshot(snap, trim=True)` adds the input gain once, on the physical tier,
   for the `predict` view, off by default for the engine.
 - **`source_file` is `attest`'s**; on a version with no preset setting `attest` banks it beside `status: "applied"`, which 3.3 reads as no setting (a dict holding only the file a 3.2 copy would take silently for a tier): `attest --source-file <file.json>` (`apply.attest(…, source_file=)`) records it, and
-  for a `.pct6` or a `.PR15` `attest --from-file <file>` fills it itself (a `.PR15`'s `saved`, `pctool` null), `compared` from compare-file's rows (`CONTRACT.md` item 14), and
+  for a `.pct6`, a `.PR15` or a `.vx5proj` `attest --from-file <file>` fills it itself (a `.PR15`'s `saved`, `pctool` null; a
+  `.vx5proj`'s `saved` its `Mod_Date`, a date with no time, `pctool` null, the preset read named by `--file-preset` and
+  said in the version's note, not in `source_file`), `compared` from compare-file's rows (`CONTRACT.md` item 14), and
   `attest` keeps it. A delta cannot give it, and `propose` drops it, since a new version was not compared to that file.
   Not `provenance`: `propose`'s only door replaces the whole `provenance` and switches off the structural hold.
 - **Not harmless to an older copy.** A 3.2 copy of the method reads the dict as a tier and refuses the value in it that

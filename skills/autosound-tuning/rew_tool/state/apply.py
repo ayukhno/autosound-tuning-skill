@@ -829,7 +829,7 @@ def _from_file():
     return _state._siblings().load("state/from_file.py")
 
 
-def attest_from_file(history, file_path, version=None, note=None):
+def attest_from_file(history, file_path, version=None, note=None, file_preset=None):
     """`attest` with the `source_file` filled from the file itself (#218 T3, S-119; a `.PR15`, hub #348): the file read
     by its reader (`helix_pct6`, `mosconi_pr`), the version compared with it by compare-file
     (`compare_file.compare_journal`, with `project.json`'s `dsp.settings` as compare-file passes them), and the record
@@ -838,7 +838,9 @@ def attest_from_file(history, file_path, version=None, note=None):
 
     `(exit code, result)`: 0 and `attest`'s result with `source_file`, `device`, `warning`, `warning_uk`; else
     compare-file's refusal -- 2 the file cannot be read or interpreted (another `.PR<n>`'s container: `format`), 3 it
-    changed while it was read -- and nothing banked. A refusal of the journal's raises `ValueError`, as `attest` does
+    changed while it was read, 4 a `.vx5proj`'s preset not named or not in it (`file_preset`, v3.3.4) -- and nothing
+    banked. `file_preset` names the preset of a `.vx5proj` read (as TüN shows it); the record's version note names
+    it. A refusal of the journal's raises `ValueError`, as `attest` does
     -- a version whose leg slope or phase is no number among them (`compare_file._check_kinds`, as compare-file checks
     it). One hold of the writer lock over the read of the version, the project's settings, the file and the bank: what
     is compared is what is attested."""
@@ -853,14 +855,21 @@ def attest_from_file(history, file_path, version=None, note=None):
         cf._check_kinds(snap)
         project_dir = getattr(history, "project_dir", None) or ""
         journal = (snap, _state.project_channels(project_dir), cf.dsp_settings(project_dir))
-        code, result = cf.compare_journal(journal, file_path)
+        picked = None
+        if cf.reader_for(file_path, "attest --from-file") == "jl_vx5proj":
+            code, result = ff.read_vx_file(file_path, file_preset)
+            if code == cf.EXIT_COMPARED:
+                picked = result["reading"]["preset"]["name"]
+                code, result = cf.compare_vx_reading(journal, result["reading"], result["name"])
+        else:
+            code, result = cf.compare_journal(journal, file_path)
         if code != cf.EXIT_COMPARED:
             return code, result
         source = ff.source_file(result, file_path)
-        got = attest(history, version, note=note or f"attested, read back from {source['name']}", source_file=source,
-                     door="--from-file")
+        said = f"attested, read back from {source['name']}" + (f", file preset {picked!r}" if picked else "")
+        got = attest(history, version, note=note or said, source_file=source, door="--from-file")
     got.update(source_file=source, device=result["device"], warning=result["warning"],
-               warning_uk=result["warning_uk"], counts=result["counts"]["result"])
+               warning_uk=result["warning_uk"], counts=result["counts"]["result"], file_preset=picked)
     return code, got
 
 
@@ -4569,6 +4578,62 @@ def _check_compare_file_vx_refusals():
         shutil.rmtree(top, ignore_errors=True)
 
 
+def _check_attest_from_file_vx_records_the_file():
+    """`attest --from-file FILE.vx5proj --file-preset NAME` banks the record a `.pct6` banks -- S-119's eight keys, the
+    reader's md5, `saved` the file's Mod_Date (a date only), `pctool` null, the model, `compared` from compare-file's
+    own rows of that version against that preset -- the reader's warning first, the preset read named, nothing written
+    beside the shipped file. With no preset named on a file of six: exit 4, the names on stderr, nothing banked."""
+    import shutil
+    import tempfile
+    ff, cf = _from_file(), _compare_file()
+    top = tempfile.mkdtemp(prefix="autosound_attest_from_file_vx_")
+    try:
+        project, vx = _vx_project(top)
+        files = _tree_digest(_VX_DIR)
+        code, out, err = _compare_cli(project, "attest", "--preset", "VX", "--from-file", vx)
+        assert code == 4 and not out and ": file_preset: " in err and "Preset 6" in err, (code, out, err)
+        assert _vx_history(project).versions() == ["v_001"], _vx_history(project).versions()
+        code, out, err = _compare_cli(project, "compare-file", "v_001", vx, "--json", "--file-preset", "Preset 1")
+        expected = json.loads(out)
+        code, out, err = _compare_cli(project, "attest", "--preset", "VX", "--from-file", vx, "--file-preset",
+                                      "Preset 1")
+        assert code == 0, (code, out, err)
+        assert out.startswith(cf._jl().WARNING) and out.index(cf._jl().WARNING) < out.index("🟢"), out[:600]
+        assert "NOT CHECKED" in out and "PC-Tool" not in out and "None" not in out, out[:900]
+        assert "file preset: Preset 1" in out, out[:900]
+        h = _vx_history(project)
+        assert h.versions() == ["v_001", "v_002"], h.versions()
+        source = h.load("v_002")["preset_settings"]["source_file"]
+        assert sorted(source) == sorted(_state._SOURCE_FILE_FIELDS), sorted(source)
+        assert source["name"] == os.path.basename(vx) and source["path"] == os.path.abspath(vx), source
+        assert source["md5"] == expected["file"]["md5"] and source["saved"] == "17.10.2026", source
+        assert source["pctool"] is None and source["device"] == "JL Audio VX700/5 (Dev vx_700_5)", source
+        assert source["compared"] == ff.compared(expected), (source["compared"], ff.compared(expected))
+        assert "w-R gain_db differs: journal -3, file 4.5" in source["compared"], source["compared"]
+        assert "Preset 1" in h.load("v_002").get("note", "") or "Preset 1" in json.dumps(h.load("v_002")), "no preset"
+        assert _tree_digest(_VX_DIR) == files, "attest wrote beside the shipped file"
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+
+
+def _check_file_preset_is_for_a_vx5proj_and_from_file_only():
+    """`--file-preset` names a preset of a `.vx5proj` read by `--from-file`: beside a `.pct6`, or with no
+    `--from-file`, it is a usage error, exit 2, nothing banked."""
+    import shutil
+    import tempfile
+    top = tempfile.mkdtemp(prefix="autosound_file_preset_usage_")
+    try:
+        project, pct6 = _aya_project(top)
+        for argv in (("attest", "--preset", "AYA", "--from-file", pct6, "--file-preset", "Preset 1"),
+                     ("propose", "--preset", "AYA", "--from-file", pct6, "--file-preset", "Preset 1"),
+                     ("attest", "--preset", "AYA", "--file-preset", "Preset 1")):
+            code, out, err = _compare_cli(project, *argv)
+            assert code == 2 and "--file-preset" in err and not out, (argv, code, out, err)
+        assert _aya_history(project).versions() == ["v_001"], _aya_history(project).versions()
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+
+
 def _own_tempdir(selftest):
     """`selftest` run with tempfile's folder -- and TMPDIR, for the children it starts -- set to one folder of its own,
     removed with everything in it when the selftest ends, passed or failed, both put back (#148): a check that forgets
@@ -4670,7 +4735,8 @@ def _selftest():
                   _check_propose_from_file_names_everything_it_does_not_take,
                   _check_compare_file_head_and_argument_count, _check_from_file_a_journal_fault_is_the_journals,
                   _check_compare_file_vx_needs_the_files_preset_named, _check_compare_file_vx_matches_differs_and_unknown,
-                  _check_compare_file_vx_delay_to_half_a_sample, _check_compare_file_vx_refusals):
+                  _check_compare_file_vx_delay_to_half_a_sample, _check_compare_file_vx_refusals,
+                  _check_attest_from_file_vx_records_the_file, _check_file_preset_is_for_a_vx5proj_and_from_file_only):
         try:
             check()
         except AssertionError as exc:
@@ -4989,7 +5055,8 @@ def _from_file_main(history, cmd, path, rest, opts, registry, preset):
     model's not-checked line beside it -- then the result. Exit 0 banked, 2 the file cannot be read, 3 it changed
     while it was read (nothing banked on either); the journal's refusals raise to `_main`, exit 1."""
     if cmd == "attest":
-        code, got = attest_from_file(history, path, rest[0] if rest else None, note=opts["--note"])
+        code, got = attest_from_file(history, path, rest[0] if rest else None, note=opts["--note"],
+                                     file_preset=opts["--file-preset"])
     else:
         code, got = propose_from_file(history, path, note=opts["--note"], registry=registry, on=opts["--on"])
     if code:
@@ -4998,6 +5065,8 @@ def _from_file_main(history, cmd, path, rest, opts, registry, preset):
     ff = _from_file()
     print(got["warning"])
     print(ff.model_line(got["device"], pct6=_compare_file().reader_for(path, f"{cmd} --from-file") == "helix_pct6"))
+    if got.get("file_preset"):
+        print(f"file preset: {got['file_preset']}")
     print()
     if cmd == "attest":
         source, counts = got["source_file"], got["counts"]
@@ -5027,7 +5096,7 @@ def _main(argv):
     if cmd == "compare-file":       # read only: no slot to be active, no lock, nothing banked (#218)
         return _compare_file_main(project_dir, args)
     opts ={"--preset": None, "--note": None, "--reviewed": None, "--on": None, "--source-file": None,
-           "--from-file": None}
+           "--from-file": None, "--file-preset": None}
     evidence = []
     rest = []
     i = 0
@@ -5048,6 +5117,12 @@ def _main(argv):
         print(f"error: no active slot in {root}/registry -- pass --preset", file=sys.stderr)
         return 2
     history = _state.PresetHistory(root, preset, project_dir=project_dir)
+    if opts["--file-preset"] is not None and (
+            not opts["--from-file"] or cmd not in ("propose", "attest")
+            or _compare_file().reader_for(opts["--from-file"], f"{cmd} --from-file") != "jl_vx5proj"):
+        # v3.3.4: the preset of a file that holds several, read by --from-file -- a .vx5proj's only
+        print("error: --file-preset names a preset of a .vx5proj read by --from-file\n" + _USAGE, file=sys.stderr)
+        return 2
     if opts["--from-file"]:
         # One record of one file: the file read, or a JSON of it, or a delta -- never two (#218 T3). A device read is
         # its own evidence, so a reviewer or evidence beside it would be taken for nothing.

@@ -868,7 +868,7 @@ sub-level membership.
 A key, a row's `parameter`, a category, an `error.kind` or an exit code added later is an addition (item 12);
 removing or renaming one is a contract change.
 
-## 14. `state/apply.py <project-dir> attest [v_NNN] --from-file FILE` and `propose --from-file FILE` — guaranteed (W-13, #218)
+## 14. `state/apply.py <project-dir> attest [v_NNN] --from-file FILE` and `propose --from-file FILE` (`[--file-preset NAME]`) — guaranteed (W-13, #218)
 
 A saved DSP file read into the journal, by the ledger's own doors: an addition under contract 1 (item 12). `FILE` is
 taken as given, as in item 13. **What each verb reads** (hub #348, #349, an addition): a `.pct6` or a Mosconi
@@ -932,6 +932,15 @@ band of a type code the reader does not decode, and every `preset_settings` fiel
 per input). The corner set is the project's (`project.json` `dsp.settings`), named under `Not taken` and never banked
 into a version. `provenance` `kind` is `pr<n>`, the file's model code (`pr15` the PICO 6/8-2), `saved` and `pctool`
 null.
+
+**A `.vx5proj`, `--file-preset NAME`** (v3.3.4, an addition): both verbs read one preset of a JL Audio `.vx5proj` as
+item 13 reads it, the preset named by `--file-preset` as TüN shows it. Exit 4 is added to the table above: a file of
+several presets with no name, or a name it does not hold, or one two presets share -- `error: <file>: file_preset:
+<message>` on stderr, the file's preset names in the message, nothing banked. `--file-preset` beside a file that is no
+`.vx5proj`, or with no `--from-file`, is usage, exit 2. Both verbs print a `file preset: <name>` line after the
+`model:` line. **`attest --from-file FILE.vx5proj`** banks the same eight keys: `saved` the file's `Mod_Date`, a date
+with no time (`dd.MM.yyyy`), `pctool` null, `device` `JL Audio VX700/5 (Dev vx_700_5)`, `compared` item 13's rows of
+the version against that preset; the preset is named in the version's note (`source_file` keeps its eight keys).
 
 ## 15. `knowledge/dsp/readers.json` — the DSP files the method reads — guaranteed (hub #350)
 
