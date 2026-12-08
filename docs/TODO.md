@@ -1629,7 +1629,7 @@ four assessment lines, and nothing is built before his `ok` on that task. Resume
 
 ## S-139 · JL Audio VX700/5: profile and a read-only `.vx5proj` reader, an urgent patch v3.3.4 (hub #351)
 
-**Status**: open 2026-12-07 · plan only, `docs/PLAN-v3.3.4.md`; the Arbiter's OK on the task as urgent, its own patch; the build starts on his word, the PR's CI only on his OK
+**Status**: open 2026-12-08 · plan revised after Fable's review and closed, `docs/PLAN-v3.3.4.md`; TCC's half SKL-094; the build starts on the Arbiter's word, the PR's CI only on his OK
 
 hub #351 (RES-028, from research). The Arbiter's answers to its asks are in the plan: defaults instead of open
 questions, ask and offer a measurement on a mismatch; no licence line on the author's description and samples;
