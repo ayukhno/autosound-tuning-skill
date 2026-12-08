@@ -106,6 +106,10 @@ Third-party resources (icons, external target curves, data) with their own licen
   granted MIT for code and CC BY-SA 4.0 for texts. Our files are written from his values (rates,
   ranges, steps, filter families), not copied from his files or his sentences.
 
+- `skills/autosound-tuning/rew_tool/jl_vx5proj/FORMAT.md` and the sample projects in
+  `rew_tool/testdata/jl-vx5proj/` (shipped byte for byte) — **the JL Audio VX700/5 project file
+  description and samples, from the author, Konstantin.** The reader and the profile are written from it.
+
 Notes:
 - If you include third-party content in a contribution, state its source and license in the PR description.
 - Derivative works of the documentation must remain under CC BY-SA 4.0 (ShareAlike).
