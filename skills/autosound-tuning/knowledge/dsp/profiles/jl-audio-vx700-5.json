@@ -1,0 +1,177 @@
+{
+  "dsp_profile": {
+    "_open_questions": [
+      "Defaults until a project teaches otherwise: no effects are switched off by default, and each filter type is taken to have its standard shape. When a measurement does not match the prediction, ask the person, and offer a measurement of the unit in the session.",
+      "The low shelf: band 0 as the low shelf is the default reading and is not confirmed on TüN's screen. It is handled like the other defaults: on a mismatch, ask and offer a measurement.",
+      "What TüN calls the outputs on its screen is not known; the row ids here are the method's. Ask the person only when it matters to them.",
+      "The outputs' `Target` codes and the inputs' `Sensitivity` values in the project file are not decoded.",
+      "Which speaker sits on which output is settled at the intake interview, as for every DSP."
+    ],
+    "all_pass": {
+      "freq_range_hz": [
+        10,
+        20000
+      ],
+      "implementation": "one second-order all-pass per output, off or on, set by frequency and Q",
+      "note": "Not an angle control, so it has no field token in the ledger vocabulary: it is recorded here as a description only.",
+      "q_range": [
+        0,
+        10
+      ],
+      "scope": "per output channel",
+      "step_note": "Arrow steps in TüN: frequency 1/6 octave, Q 0.25."
+    },
+    "channel_gain": {
+      "note": "In TüN's screen numbers, which the skill speaks in; the project file stores the same level 12 dB lower (-30 to 0). The arrow step is 0.5 dB, and levels off that grid occur.",
+      "range_db": [
+        -18,
+        12
+      ],
+      "scope": [
+        "per output channel"
+      ]
+    },
+    "crossover_filters": {
+      "corner_freq_note": "The arrow step in TüN is 1/6 octave.",
+      "corner_freq_range_hz": [
+        10,
+        20000
+      ],
+      "independent_hp_lp": true,
+      "scope": "per output channel",
+      "slope_range_note": "The menu offers Off, 6 dB, Linkwitz-Riley 12 / 24 / 48 dB/oct and Butterworth 12 / 18 / 24 / 36 / 48 dB/oct; the 6 dB entry is a first-order Butterworth. A low-pass at 20 kHz with type Off means no low-pass.",
+      "types": {
+        "BW": {
+          "orders_db_per_oct": [
+            6,
+            12,
+            18,
+            24,
+            36,
+            48
+          ]
+        },
+        "LR": {
+          "orders_db_per_oct": [
+            12,
+            24,
+            48
+          ]
+        }
+      }
+    },
+    "delay": {
+      "distance_note": "TüN sets a distance per output as well as an additional delay. The total is the additional delay plus the distance difference to the farthest output of the preset, at 342.9 m/s; one distance step is one sample.",
+      "distance_step_cm": 0.357,
+      "max_ms": 20.208333333333332,
+      "max_ms_note": "The limit is on the TOTAL delay, 1940 samples at 96 kHz (20.2083 ms), not on the additional delay alone. A total above it is clamped by the DSP with nothing on the screen to say so.",
+      "min_ms": 0,
+      "scope": "per output channel",
+      "step_ms": 0.010416666666666666,
+      "step_ms_note": "One sample at 96 kHz (0.0104 ms), the step the unit holds. The arrow step in TüN is 10 samples (0.104 ms)."
+    },
+    "dsp_processing_rate_hz": 96000,
+    "dsp_processing_rate_note": "The unit runs at 96 kHz: every delay in the project file is a whole number of samples at that rate, and one distance step is one sample of sound travel.",
+    "groups": [
+      {
+        "crossover_filters": {
+          "types": {
+            "BW": {
+              "modellable": true,
+              "orders_db_per_oct": [
+                6,
+                12,
+                18,
+                24,
+                36,
+                48
+              ]
+            },
+            "LR": {
+              "modellable": true,
+              "orders_db_per_oct": [
+                12,
+                24,
+                48
+              ]
+            }
+          }
+        },
+        "eq": {
+          "band_types": [
+            "PK",
+            "LSH",
+            "HSH"
+          ],
+          "bands_per_channel": 10
+        },
+        "fields": [
+          "hp",
+          "lp",
+          "gain_db",
+          "ta_ms",
+          "polarity",
+          "eq"
+        ],
+        "id": "physical_outputs",
+        "label": "Output channels",
+        "max_count": 9,
+        "note": "Five amplified outputs (Analog 1-5), two RCA pre-outs (Pre-out 1-2) and two digital outputs (S/PDIF out 1-2). The inputs (six analog, S/PDIF left and right) and the routing matrix exist and are not a tier here. Which speaker sits on which output is asked at intake.",
+        "row_ids": [
+          "Analog 1",
+          "Analog 2",
+          "Analog 3",
+          "Analog 4",
+          "Analog 5",
+          "Pre-out 1",
+          "Pre-out 2",
+          "S/PDIF out 1",
+          "S/PDIF out 2"
+        ]
+      }
+    ],
+    "groups_enumerated": false,
+    "name": "VX700/5",
+    "parametric_eq": {
+      "band_note": "Ten bands per output, peaking unless a shelf is switched on: the high shelf turns band 9 into a high shelf and the low shelf band 0 into a low shelf, whatever their frequencies. TüN re-sorts the bands by frequency when one is edited, so bands are compared as a set and never by their number.",
+      "band_types": [
+        "PK",
+        "LSH",
+        "HSH"
+      ],
+      "bands_per_channel": 10,
+      "freq_range_hz": [
+        20,
+        20000
+      ],
+      "gain_range_db": [
+        -30,
+        6
+      ],
+      "q_range": [
+        0.25,
+        50
+      ],
+      "scope": "per output channel",
+      "step_note": "Arrow steps in TüN: frequency 1/6 octave, Q 0.25, gain 0.5 dB. Typed: Q to 0.01, gain to 0.1 dB."
+    },
+    "polarity": {
+      "implementation": "0 / 180 degree switch per output",
+      "scope": "per output channel",
+      "values": [
+        "NORM",
+        "INV"
+      ]
+    },
+    "presets": {
+      "count": null,
+      "note": "Presets are matched by name. No project seen holds more than 6."
+    },
+    "sources": [
+      "The VX700/5 project file description and two sample project files, from the author, Konstantin.",
+      "Limits and steps read in TüN's screens in simulation mode on a TüN-saved project; the delay rule and the delay limit checked on the unit."
+    ],
+    "vendor": "JL Audio"
+  },
+  "schema_version": 3
+}

@@ -2591,6 +2591,14 @@ def _selftest():
     # records which limits belong together, so a reader cannot take the union for one mode's
     # ceiling by accident.
     assert "mode_note" in peq and "Fine EQ" in peq["mode_note"], peq.get("mode_note")
+    # JL Audio VX700/5 (v3.3.4): offered by the library, valid, and its nine outputs named as the reader maps them.
+    assert ("JL Audio", "VX700/5") in [(v, m) for v, m, _ in shipped], shipped
+    jl = validate_profile(find_bundled("JL Audio", "VX700/5"))
+    jl_out = [g for g in _unwrap(jl)["groups"] if g["id"] == "physical_outputs"][0]
+    assert jl_out["max_count"] == 9 and jl_out["row_ids"] == [
+        "Analog 1", "Analog 2", "Analog 3", "Analog 4", "Analog 5", "Pre-out 1", "Pre-out 2",
+        "S/PDIF out 1", "S/PDIF out 2"], jl_out
+    assert processing_rate_hz(jl) == 96000 and _unwrap(jl)["delay"]["step_ms"] == 1 / 96, _unwrap(jl)["delay"]
 
     # refresh: a COMMAND, so the facts stop diverging instead of being pasted a fifth time.
     with tempfile.TemporaryDirectory() as proj:
