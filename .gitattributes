@@ -9,3 +9,6 @@
 scripts/selftests.txt text eol=lf
 # The Mosconi reader's sample preset (#219): CRLF text that ships byte for byte -- its selftest checks the sha256.
 skills/autosound-tuning/rew_tool/testdata/mosconi-pr/*.PR15 -text
+
+# The JL VX700/5 sample projects (hub #351): ship byte for byte -- the reader's selftest checks the sha256.
+*.vx5proj -text

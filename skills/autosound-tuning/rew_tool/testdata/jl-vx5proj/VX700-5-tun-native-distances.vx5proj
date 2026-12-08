@@ -1,0 +1,1109 @@
+<!DOCTYPE vx_xml>
+<VXAllData>
+ <Device_Type Device_Type="vx_700_5"/>
+ <Project Auto_Date="1" Brightness="4" Brightness_Color="#0000ff" Date="17.10.2026" Illumination_Type="preset_color" Mod_Date="17.10.2026" Power_On_Delay="2.6000000000000001" Project_Source="tun" Remote_Output_Delay="1" Smaart_Targets_Fname="" Year="2024" installer="&lt;Installer Name>" make="&lt;Vehicle Make>" model="&lt;Vehicle Model>" name="Sample project" notes="&lt;Enter installation notes>" owner="&lt;Vehicle Owner>"/>
+ <Presets>
+  <Valet ID="4294967295" Is_Enabled="0" Max_Distance_CM="0" Notes="" Visual_Mode="parametric" Volume_Mode="sub"/>
+  <Enabled>
+   <Preset Color="#ffffff" ID="0" Max_Distance_CM="0" Name="Preset 1" Notes="" Visual_Mode="parametric" Volume_Mode="sub"/>
+   <Preset Color="#00ff00" ID="1" Is_Current="1" Max_Distance_CM="0" Name="Preset 2" Notes="" Visual_Mode="parametric" Volume_Mode="sub"/>
+   <Preset Color="#ff0000" ID="2" Max_Distance_CM="0" Name="Preset 3" Notes="" Visual_Mode="parametric" Volume_Mode="sub"/>
+   <Preset Color="#0000ff" ID="3" Max_Distance_CM="0" Name="Preset 4" Notes="" Visual_Mode="parametric" Volume_Mode="sub"/>
+   <Preset Color="#ffff00" ID="4" Max_Distance_CM="0" Name="Preset 5" Notes="" Visual_Mode="parametric" Volume_Mode="sub"/>
+   <Preset Color="#00ffff" ID="5" Max_Distance_CM="0" Name="Preset 6" Notes="" Visual_Mode="parametric" Volume_Mode="sub"/>
+  </Enabled>
+  <Disabled/>
+ </Presets>
+ <Inputs>
+  <Input Class="normal" Local_Index="0" Name="L"/>
+  <Input Class="normal" Local_Index="1" Name="R"/>
+  <Input Class="normal" Local_Index="2" Name="Input 3"/>
+  <Input Class="normal" Local_Index="3" Name="Input 4"/>
+  <Input Class="normal" Local_Index="4" Name="Input 5"/>
+  <Input Class="normal" Local_Index="5" Name="Input 6"/>
+  <Input Class="spdif" Local_Index="0" Name="S/PDIF Input L"/>
+  <Input Class="spdif" Local_Index="1" Name="S/PDIF Input R"/>
+  <Input_Setts Marine="0" Preset_Id="0">
+   <Sens Index="0" Sensitivity="8"/>
+   <Sens Index="1" Sensitivity="8"/>
+   <Sens Index="2" Sensitivity="8"/>
+  </Input_Setts>
+  <Input_Setts Marine="0" Preset_Id="1">
+   <Sens Index="0" Sensitivity="8"/>
+   <Sens Index="1" Sensitivity="8"/>
+   <Sens Index="2" Sensitivity="8"/>
+  </Input_Setts>
+  <Input_Setts Marine="0" Preset_Id="2">
+   <Sens Index="0" Sensitivity="8"/>
+   <Sens Index="1" Sensitivity="8"/>
+   <Sens Index="2" Sensitivity="8"/>
+  </Input_Setts>
+  <Input_Setts Marine="0" Preset_Id="3">
+   <Sens Index="0" Sensitivity="8"/>
+   <Sens Index="1" Sensitivity="8"/>
+   <Sens Index="2" Sensitivity="8"/>
+  </Input_Setts>
+  <Input_Setts Marine="0" Preset_Id="4">
+   <Sens Index="0" Sensitivity="1"/>
+   <Sens Index="1" Sensitivity="8"/>
+   <Sens Index="2" Sensitivity="8"/>
+  </Input_Setts>
+  <Input_Setts Marine="0" Preset_Id="5">
+   <Sens Index="0" Sensitivity="8"/>
+   <Sens Index="1" Sensitivity="8"/>
+   <Sens Index="2" Sensitivity="8"/>
+  </Input_Setts>
+  <Input_Setts Marine="0" Preset_Id="4294967295">
+   <Sens Index="0" Sensitivity="1"/>
+   <Sens Index="1" Sensitivity="1"/>
+   <Sens Index="2" Sensitivity="1"/>
+  </Input_Setts>
+ </Inputs>
+ <Outputs>
+  <Output Bridge="0" Class="analog" Local_Index="0" Name="R hi" Target="2">
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="4.75" Distance="48.796874519408213" Extra_Delay="15.46875" High_Pass_Filter="252" High_Pass_Filter_Type="bw_36" Level_Trim="-9" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="0" Preset_Id="0" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="4.75" Distance="0" Extra_Delay="9.3125" High_Pass_Filter="300" High_Pass_Filter_Type="bw_36" Level_Trim="-9" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="0" Preset_Id="1" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="4.75" Distance="0" Extra_Delay="9.3125" High_Pass_Filter="252" High_Pass_Filter_Type="bw_36" Level_Trim="-9" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="0" Preset_Id="2" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="4.75" Distance="0" Extra_Delay="9.3125" High_Pass_Filter="252" High_Pass_Filter_Type="bw_36" Level_Trim="-9" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="0" Preset_Id="3" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="4.75" Distance="0" Extra_Delay="1.7604166269302368" High_Pass_Filter="300" High_Pass_Filter_Type="bw_24" Level_Trim="-18.600000000000001" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="4" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="4.75" Distance="0" Extra_Delay="1.7604166269302368" High_Pass_Filter="300" High_Pass_Filter_Type="bw_24" Level_Trim="-8.5999999999999996" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="5" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70999999999999996" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="0" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="4294967295" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+  </Output>
+  <Output Bridge="0" Class="analog" Local_Index="1" Name="R low" Target="2">
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="44.859374038816433" Extra_Delay="16.166666030883789" High_Pass_Filter="111" High_Pass_Filter_Type="lr_48" Level_Trim="-7.5" Link="0" Link_L2="0" Low_Pass_Filter="174" Low_Pass_Filter_Type="lr_48" Positive="0" Preset_Id="0" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="300" All_Pass_Mode="independent" All_Pass_Q="2" Distance="0" Extra_Delay="5.5208334922790527" High_Pass_Filter="62.400001525878906" High_Pass_Filter_Type="bw_12" Level_Trim="-8" Link="0" Link_L2="0" Low_Pass_Filter="300" Low_Pass_Filter_Type="lr_48" Positive="0" Preset_Id="1" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="5.5208334922790527" High_Pass_Filter="62.400001525878906" High_Pass_Filter_Type="bw_12" Level_Trim="-8" Link="0" Link_L2="0" Low_Pass_Filter="280" Low_Pass_Filter_Type="lr_48" Positive="0" Preset_Id="2" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="5.5208334922790527" High_Pass_Filter="62.400001525878906" High_Pass_Filter_Type="bw_12" Level_Trim="-8" Link="0" Link_L2="0" Low_Pass_Filter="280" Low_Pass_Filter_Type="lr_48" Positive="0" Preset_Id="3" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="2" Distance="0" Extra_Delay="1.5104166269302368" High_Pass_Filter="80" High_Pass_Filter_Type="bw_24" Level_Trim="-14.4" Link="0" Link_L2="0" Low_Pass_Filter="300" Low_Pass_Filter_Type="bw_36" Positive="1" Preset_Id="4" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="2" Distance="0" Extra_Delay="1.5104166269302368" High_Pass_Filter="80" High_Pass_Filter_Type="bw_24" Level_Trim="-4.4000000000000004" Link="0" Link_L2="0" Low_Pass_Filter="300" Low_Pass_Filter_Type="bw_36" Positive="1" Preset_Id="5" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70999999999999996" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="0" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="4294967295" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+  </Output>
+  <Output Bridge="0" Class="analog" Local_Index="2" Name="L low" Target="2">
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="39.374998798520544" Extra_Delay="13.59375" High_Pass_Filter="99" High_Pass_Filter_Type="lr_24" Level_Trim="-9.5" Link="0" Link_L2="0" Low_Pass_Filter="280" Low_Pass_Filter_Type="lr_48" Positive="0" Preset_Id="0" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="300" All_Pass_Mode="independent" All_Pass_Q="1.5" Distance="0" Extra_Delay="6.9583334922790527" High_Pass_Filter="62.400001525878906" High_Pass_Filter_Type="bw_12" Level_Trim="-8" Link="0" Link_L2="0" Low_Pass_Filter="300" Low_Pass_Filter_Type="lr_48" Positive="0" Preset_Id="1" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="260" All_Pass_Mode="independent" All_Pass_Q="2" Distance="0" Extra_Delay="6.9583334922790527" High_Pass_Filter="62.400001525878906" High_Pass_Filter_Type="bw_12" Level_Trim="-8" Link="0" Link_L2="0" Low_Pass_Filter="280" Low_Pass_Filter_Type="lr_48" Positive="0" Preset_Id="2" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="260" All_Pass_Mode="independent" All_Pass_Q="2" Distance="0" Extra_Delay="6.9583334922790527" High_Pass_Filter="62.400001525878906" High_Pass_Filter_Type="bw_12" Level_Trim="-8" Link="0" Link_L2="0" Low_Pass_Filter="280" Low_Pass_Filter_Type="lr_48" Positive="0" Preset_Id="3" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="1.5" Distance="0" Extra_Delay="2.4375" High_Pass_Filter="80" High_Pass_Filter_Type="bw_24" Level_Trim="-12.4" Link="0" Link_L2="0" Low_Pass_Filter="300" Low_Pass_Filter_Type="bw_36" Positive="1" Preset_Id="4" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="1.5" Distance="0" Extra_Delay="2.2291667461395264" High_Pass_Filter="80" High_Pass_Filter_Type="bw_24" Level_Trim="-2.3999999999999999" Link="0" Link_L2="0" Low_Pass_Filter="300" Low_Pass_Filter_Type="bw_36" Positive="1" Preset_Id="5" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70999999999999996" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="0" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="4294967295" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+  </Output>
+  <Output Bridge="0" Class="analog" Local_Index="3" Name="L hi" Target="2">
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="8.25" Distance="36.281249279112323" Extra_Delay="16.15625" High_Pass_Filter="252" High_Pass_Filter_Type="bw_36" Level_Trim="-11" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="0" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="8.25" Distance="0" Extra_Delay="10.916666984558105" High_Pass_Filter="300" High_Pass_Filter_Type="bw_36" Level_Trim="-10.5" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="1" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="8.25" Distance="0" Extra_Delay="10.916666984558105" High_Pass_Filter="252" High_Pass_Filter_Type="bw_36" Level_Trim="-10.5" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="2" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="8.25" Distance="0" Extra_Delay="10.916666984558105" High_Pass_Filter="252" High_Pass_Filter_Type="bw_36" Level_Trim="-10.5" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="3" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="8.25" Distance="0" Extra_Delay="3.4583332538604736" High_Pass_Filter="300" High_Pass_Filter_Type="bw_24" Level_Trim="-22" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="0" Preset_Id="4" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="8.25" Distance="0" Extra_Delay="3.25" High_Pass_Filter="300" High_Pass_Filter_Type="bw_24" Level_Trim="-12" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="0" Preset_Id="5" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70999999999999996" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="0" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="4294967295" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+  </Output>
+  <Output Bridge="0" Class="analog" Local_Index="4" Name="Sub" Target="3">
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="33.468751081331504" Extra_Delay="12.614583015441895" High_Pass_Filter="50" High_Pass_Filter_Type="bw_12" Level_Trim="-9" Link="0" Link_L2="0" Low_Pass_Filter="180" Low_Pass_Filter_Type="bw_24" Positive="1" Preset_Id="0" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="1" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="4.1770834922790527" High_Pass_Filter="160" High_Pass_Filter_Type="bw_12" Level_Trim="-13.5" Link="0" Link_L2="0" Low_Pass_Filter="570" Low_Pass_Filter_Type="bw_24" Positive="0" Preset_Id="1" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="1" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="4.1770834922790527" High_Pass_Filter="160" High_Pass_Filter_Type="bw_12" Level_Trim="-13.5" Link="0" Link_L2="0" Low_Pass_Filter="570" Low_Pass_Filter_Type="bw_24" Positive="0" Preset_Id="2" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="1" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="4.1770834922790527" High_Pass_Filter="160" High_Pass_Filter_Type="bw_12" Level_Trim="-13.5" Link="0" Link_L2="0" Low_Pass_Filter="570" Low_Pass_Filter_Type="bw_24" Positive="0" Preset_Id="3" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="1" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-12" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="0" Preset_Id="4" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="1" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-12" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="0" Preset_Id="5" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="1" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70999999999999996" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="0" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="4294967295" fade_total="1" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+  </Output>
+  <Output Bridge="0" Class="pre_out" Local_Index="0" Name="Sub" Target="4">
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-12.5" Link="1" Link_L2="0" Low_Pass_Filter="44.5" Low_Pass_Filter_Type="bw_6" Positive="0" Preset_Id="0" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="0.2916666567325592" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-13.5" Link="0" Link_L2="0" Low_Pass_Filter="62.400001525878906" Low_Pass_Filter_Type="bw_18" Positive="1" Preset_Id="1" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="0.2916666567325592" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-13.5" Link="0" Link_L2="0" Low_Pass_Filter="62.400001525878906" Low_Pass_Filter_Type="bw_18" Positive="1" Preset_Id="2" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="0.2916666567325592" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-13.5" Link="0" Link_L2="0" Low_Pass_Filter="62.400001525878906" Low_Pass_Filter_Type="bw_18" Positive="1" Preset_Id="3" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-17.5" Link="0" Link_L2="0" Low_Pass_Filter="80" Low_Pass_Filter_Type="bw_24" Positive="0" Preset_Id="4" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-10" Link="0" Link_L2="0" Low_Pass_Filter="80" Low_Pass_Filter_Type="bw_24" Positive="0" Preset_Id="5" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70999999999999996" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="0" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="4294967295" fade_total="0" front="0" rear="0" sub_total="0" subwoofer="0" zone1="0" zone2="0"/>
+  </Output>
+  <Output Bridge="0" Class="pre_out" Local_Index="1" Name="none" Target="8">
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70999999999999996" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-12.5" Link="1" Link_L2="0" Low_Pass_Filter="44.5" Low_Pass_Filter_Type="bw_6" Positive="0" Preset_Id="0" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="0.2916666567325592" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-13.5" Link="0" Link_L2="0" Low_Pass_Filter="62.400001525878906" Low_Pass_Filter_Type="bw_18" Positive="1" Preset_Id="1" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="0.2916666567325592" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-13.5" Link="0" Link_L2="0" Low_Pass_Filter="62.400001525878906" Low_Pass_Filter_Type="bw_18" Positive="1" Preset_Id="2" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="0.2916666567325592" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-13.5" Link="0" Link_L2="0" Low_Pass_Filter="62.400001525878906" Low_Pass_Filter_Type="bw_18" Positive="1" Preset_Id="3" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-12" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="0" Preset_Id="4" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="10" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-12" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="0" Preset_Id="5" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70999999999999996" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="0" Link="0" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="4294967295" fade_total="0" front="0" rear="0" sub_total="0" subwoofer="0" zone1="0" zone2="0"/>
+  </Output>
+  <Output Bridge="0" Class="spdif" Local_Index="0" Name="none" Target="0">
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70709999999999995" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-9" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="0" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70709999999999995" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-5" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="1" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70709999999999995" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-5" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="2" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70709999999999995" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-5" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="3" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70709999999999995" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-12" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="4" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70709999999999995" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-12" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="5" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70709999999999995" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-12" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="4294967295" fade_total="0" front="0" rear="0" sub_total="0" subwoofer="0" zone1="0" zone2="0"/>
+  </Output>
+  <Output Bridge="0" Class="spdif" Local_Index="1" Name="none" Target="0">
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70709999999999995" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-9" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="0" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70709999999999995" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-5" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="1" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70709999999999995" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-5" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="2" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70709999999999995" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-5" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="3" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70709999999999995" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-12" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="4" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70709999999999995" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-12" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="5" fade_total="0" front="0" rear="0" sub_total="1" subwoofer="0" zone1="0" zone2="0"/>
+   <Settings All_Pass_F="1000" All_Pass_Mode="off" All_Pass_Q="0.70709999999999995" Distance="0" Extra_Delay="0" High_Pass_Filter="20" High_Pass_Filter_Type="off" Level_Trim="-12" Link="1" Link_L2="0" Low_Pass_Filter="20000" Low_Pass_Filter_Type="off" Positive="1" Preset_Id="4294967295" fade_total="0" front="0" rear="0" sub_total="0" subwoofer="0" zone1="0" zone2="0"/>
+  </Output>
+ </Outputs>
+ <Equalizers>
+  <Preset Preset_Id="0">
+   <Equalizer Class="analog" Enabled="1" High_Shelf="0" Linked="0" Local_Index="0" Low_Shelf="1" Trim="0">
+    <Band Enabled="1" Freq="353.55340576171875" Gain="-8" Index="0" Q="0.5"/>
+    <Band Enabled="1" Freq="200" Gain="3.5" Index="1" Q="4"/>
+    <Band Enabled="1" Freq="403" Gain="-6.5" Index="2" Q="3.4100000000000001"/>
+    <Band Enabled="1" Freq="2074" Gain="-4.7000000000000002" Index="3" Q="5.8100000000000005"/>
+    <Band Enabled="1" Freq="3192" Gain="-7.5" Index="4" Q="5.04"/>
+    <Band Enabled="1" Freq="5460" Gain="-1.9000000000000001" Index="5" Q="4.0800000000000001"/>
+    <Band Enabled="1" Freq="7865" Gain="-4.7000000000000002" Index="6" Q="3.4300000000000002"/>
+    <Band Enabled="1" Freq="10000" Gain="-7.5" Index="7" Q="2"/>
+    <Band Enabled="1" Freq="11426" Gain="-8.9000000000000004" Index="8" Q="2.1099999999999999"/>
+    <Band Enabled="1" Freq="17105" Gain="-5" Index="9" Q="1.5700000000000001"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="31.25" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="1" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="125" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="0" Linked="0" Local_Index="2" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="31.25" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="1" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="125" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="3" Low_Shelf="1" Trim="0">
+    <Band Enabled="1" Freq="400.00003051757813" Gain="-12" Index="0" Q="0.25"/>
+    <Band Enabled="1" Freq="101" Gain="-22.699999999999999" Index="1" Q="6.75"/>
+    <Band Enabled="1" Freq="199" Gain="-2.6000000000000001" Index="2" Q="4.7800000000000002"/>
+    <Band Enabled="1" Freq="200" Gain="1" Index="3" Q="4"/>
+    <Band Enabled="1" Freq="362" Gain="-6.4000000000000004" Index="4" Q="7.04"/>
+    <Band Enabled="1" Freq="1684" Gain="-4.2000000000000002" Index="5" Q="6.1900000000000004"/>
+    <Band Enabled="1" Freq="8014" Gain="-3.8999999999999999" Index="6" Q="3.3999999999999999"/>
+    <Band Enabled="1" Freq="8500" Gain="4" Index="7" Q="3"/>
+    <Band Enabled="1" Freq="16000" Gain="-7.5" Index="8" Q="2"/>
+    <Band Enabled="1" Freq="3563.594970703125" Gain="-7" Index="9" Q="0.25"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="4" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="20" Gain="-22" Index="0" Q="5.3500000000000005"/>
+    <Band Enabled="1" Freq="36.900001525878906" Gain="0" Index="1" Q="4.4199999999999999"/>
+    <Band Enabled="1" Freq="46.099998474121094" Gain="6" Index="2" Q="2.9399999999999999"/>
+    <Band Enabled="1" Freq="47.099998474121094" Gain="-1.7" Index="3" Q="25.859999999999999"/>
+    <Band Enabled="1" Freq="49.099998474121094" Gain="-1.5" Index="4" Q="26.82"/>
+    <Band Enabled="1" Freq="86.400001525878906" Gain="3" Index="5" Q="2.6200000000000001"/>
+    <Band Enabled="1" Freq="110" Gain="0" Index="6" Q="5"/>
+    <Band Enabled="1" Freq="145" Gain="3" Index="7" Q="6"/>
+    <Band Enabled="1" Freq="180" Gain="3" Index="8" Q="3"/>
+    <Band Enabled="1" Freq="99.212562561035156" Gain="0" Index="9" Q="1.21"/>
+   </Equalizer>
+   <Equalizer Class="pre_out" Enabled="1" High_Shelf="1" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="30.100000381469727" Gain="-6.9000000000000004" Index="0" Q="2.98"/>
+    <Band Enabled="1" Freq="40.400001525878906" Gain="-1.4000000000000001" Index="1" Q="21.77"/>
+    <Band Enabled="1" Freq="46.5" Gain="-3.8999999999999999" Index="2" Q="9.8399999999999999"/>
+    <Band Enabled="1" Freq="50.599998474121094" Gain="-4.2000000000000002" Index="3" Q="8.1500000000000004"/>
+    <Band Enabled="1" Freq="58" Gain="-4" Index="4" Q="6.1000000000000005"/>
+    <Band Enabled="1" Freq="63.299999237060547" Gain="6" Index="5" Q="2.8300000000000001"/>
+    <Band Enabled="1" Freq="63.639610290527344" Gain="-3.5" Index="6" Q="4.1600000000000001"/>
+    <Band Enabled="1" Freq="100" Gain="-19" Index="7" Q="5.9100000000000001"/>
+    <Band Enabled="1" Freq="120" Gain="-15.1" Index="8" Q="3.48"/>
+    <Band Enabled="1" Freq="99.212562561035156" Gain="-12" Index="9" Q="0.70999999999999996"/>
+   </Equalizer>
+   <Equalizer Class="pre_out" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="31.25" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="1" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="125" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="spdif" Enabled="1" High_Shelf="0" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="0" Freq="0" Gain="0" Index="0" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="1" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="2" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="3" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="4" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="5" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="6" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="7" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="8" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="9" Q="0"/>
+   </Equalizer>
+   <Equalizer Class="spdif" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="0" Freq="0" Gain="0" Index="0" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="1" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="2" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="3" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="4" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="5" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="6" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="7" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="8" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="9" Q="0"/>
+   </Equalizer>
+  </Preset>
+  <Preset Preset_Id="1">
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="265" Gain="-3.5" Index="0" Q="4"/>
+    <Band Enabled="1" Freq="390" Gain="-9" Index="1" Q="3.5"/>
+    <Band Enabled="1" Freq="800" Gain="2" Index="2" Q="1.4000000000000001"/>
+    <Band Enabled="1" Freq="1830" Gain="-3.5" Index="3" Q="5"/>
+    <Band Enabled="1" Freq="2100" Gain="-5" Index="4" Q="3"/>
+    <Band Enabled="1" Freq="4000" Gain="-3" Index="5" Q="5"/>
+    <Band Enabled="1" Freq="3150" Gain="-3" Index="6" Q="5"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="11800" Gain="-2.5" Index="8" Q="3.8000000000000003"/>
+    <Band Enabled="1" Freq="7127.18994140625" Gain="-8" Index="9" Q="0.5"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="100" Gain="0" Index="1" Q="5"/>
+    <Band Enabled="1" Freq="275" Gain="-2" Index="2" Q="2.5"/>
+    <Band Enabled="1" Freq="390" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="0" Linked="0" Local_Index="2" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="100" Gain="0" Index="1" Q="5"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="275" Gain="-2" Index="3" Q="2.5"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="3" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="265" Gain="-3.5" Index="0" Q="4"/>
+    <Band Enabled="1" Freq="390" Gain="-9" Index="1" Q="3.5"/>
+    <Band Enabled="1" Freq="800" Gain="2" Index="2" Q="1.4000000000000001"/>
+    <Band Enabled="1" Freq="1830" Gain="-3.5" Index="3" Q="5"/>
+    <Band Enabled="1" Freq="2100" Gain="-6" Index="4" Q="3"/>
+    <Band Enabled="1" Freq="4000" Gain="-3" Index="5" Q="5"/>
+    <Band Enabled="1" Freq="1000" Gain="-3.5" Index="6" Q="5"/>
+    <Band Enabled="1" Freq="1600" Gain="-2.5" Index="7" Q="5"/>
+    <Band Enabled="1" Freq="11800" Gain="-5.5" Index="8" Q="2.5"/>
+    <Band Enabled="1" Freq="7127.18994140625" Gain="-4" Index="9" Q="0.5"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="4" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="20" Gain="-22" Index="0" Q="5.3500000000000005"/>
+    <Band Enabled="1" Freq="46.099998474121094" Gain="6" Index="1" Q="2.9399999999999999"/>
+    <Band Enabled="1" Freq="47.099998474121094" Gain="-1.7" Index="2" Q="25.859999999999999"/>
+    <Band Enabled="1" Freq="48" Gain="-5" Index="3" Q="1.5"/>
+    <Band Enabled="1" Freq="49.099998474121094" Gain="-1.5" Index="4" Q="26.82"/>
+    <Band Enabled="1" Freq="86.400001525878906" Gain="3" Index="5" Q="2.6200000000000001"/>
+    <Band Enabled="1" Freq="110" Gain="0" Index="6" Q="5"/>
+    <Band Enabled="1" Freq="145" Gain="0" Index="7" Q="6"/>
+    <Band Enabled="1" Freq="180" Gain="0" Index="8" Q="3"/>
+    <Band Enabled="1" Freq="99.212562561035156" Gain="0" Index="9" Q="1.21"/>
+   </Equalizer>
+   <Equalizer Class="pre_out" Enabled="1" High_Shelf="1" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="30" Gain="-10" Index="0" Q="2.98"/>
+    <Band Enabled="1" Freq="40.400001525878906" Gain="-1.4000000000000001" Index="1" Q="21.77"/>
+    <Band Enabled="1" Freq="45" Gain="-7" Index="2" Q="4.1600000000000001"/>
+    <Band Enabled="1" Freq="46" Gain="-1" Index="3" Q="9.8399999999999999"/>
+    <Band Enabled="1" Freq="51" Gain="-1" Index="4" Q="8.1500000000000004"/>
+    <Band Enabled="1" Freq="57" Gain="-6.5" Index="5" Q="3"/>
+    <Band Enabled="1" Freq="85" Gain="-3" Index="6" Q="4"/>
+    <Band Enabled="1" Freq="100" Gain="0" Index="7" Q="5.9100000000000001"/>
+    <Band Enabled="1" Freq="120" Gain="0" Index="8" Q="3.48"/>
+    <Band Enabled="1" Freq="99.212562561035156" Gain="0" Index="9" Q="0.70999999999999996"/>
+   </Equalizer>
+   <Equalizer Class="pre_out" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="30" Gain="-10" Index="0" Q="2.98"/>
+    <Band Enabled="1" Freq="40.400001525878906" Gain="-1.4000000000000001" Index="1" Q="21.77"/>
+    <Band Enabled="1" Freq="45" Gain="-7" Index="2" Q="4.1600000000000001"/>
+    <Band Enabled="1" Freq="46" Gain="-1" Index="3" Q="9.8399999999999999"/>
+    <Band Enabled="1" Freq="51" Gain="-1" Index="4" Q="8.1500000000000004"/>
+    <Band Enabled="1" Freq="57" Gain="-6.5" Index="5" Q="3"/>
+    <Band Enabled="1" Freq="85" Gain="-3" Index="6" Q="4"/>
+    <Band Enabled="1" Freq="99.212562561035156" Gain="0" Index="7" Q="0.70999999999999996"/>
+    <Band Enabled="1" Freq="100" Gain="0" Index="8" Q="5.9100000000000001"/>
+    <Band Enabled="1" Freq="120" Gain="0" Index="9" Q="3.48"/>
+   </Equalizer>
+   <Equalizer Class="spdif" Enabled="1" High_Shelf="0" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="0" Freq="0" Gain="0" Index="0" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="1" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="2" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="3" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="4" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="5" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="6" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="7" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="8" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="9" Q="0"/>
+   </Equalizer>
+   <Equalizer Class="spdif" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="0" Freq="0" Gain="0" Index="0" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="1" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="2" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="3" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="4" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="5" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="6" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="7" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="8" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="9" Q="0"/>
+   </Equalizer>
+  </Preset>
+  <Preset Preset_Id="2">
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="265" Gain="-3.5" Index="0" Q="4"/>
+    <Band Enabled="1" Freq="390" Gain="-9" Index="1" Q="3.5"/>
+    <Band Enabled="1" Freq="800" Gain="2" Index="2" Q="1.4000000000000001"/>
+    <Band Enabled="1" Freq="1830" Gain="-3.5" Index="3" Q="5"/>
+    <Band Enabled="1" Freq="2100" Gain="-5" Index="4" Q="3"/>
+    <Band Enabled="1" Freq="3150" Gain="-3" Index="5" Q="5"/>
+    <Band Enabled="1" Freq="4000" Gain="-3" Index="6" Q="5"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="7" Q="3"/>
+    <Band Enabled="1" Freq="11800" Gain="-2.5" Index="8" Q="3.8000000000000003"/>
+    <Band Enabled="1" Freq="6349.6044921875" Gain="-9.5" Index="9" Q="0.5"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="100" Gain="0" Index="1" Q="5"/>
+    <Band Enabled="1" Freq="262" Gain="-8" Index="2" Q="2.5"/>
+    <Band Enabled="1" Freq="390" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="0" Linked="0" Local_Index="2" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="100" Gain="0" Index="1" Q="5"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="262" Gain="-8" Index="3" Q="2.5"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="3" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="265" Gain="-3.5" Index="0" Q="4"/>
+    <Band Enabled="1" Freq="390" Gain="-9" Index="1" Q="3.5"/>
+    <Band Enabled="1" Freq="800" Gain="2" Index="2" Q="1.4000000000000001"/>
+    <Band Enabled="1" Freq="1000" Gain="-3.5" Index="3" Q="5"/>
+    <Band Enabled="1" Freq="1600" Gain="-2.5" Index="4" Q="5"/>
+    <Band Enabled="1" Freq="1830" Gain="-3.5" Index="5" Q="5"/>
+    <Band Enabled="1" Freq="2100" Gain="-6" Index="6" Q="3"/>
+    <Band Enabled="1" Freq="4000" Gain="-3" Index="7" Q="5"/>
+    <Band Enabled="1" Freq="11800" Gain="-5.5" Index="8" Q="2.5"/>
+    <Band Enabled="1" Freq="6349.6044921875" Gain="-5.5" Index="9" Q="0.5"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="4" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="20" Gain="-22" Index="0" Q="5.3500000000000005"/>
+    <Band Enabled="1" Freq="46.099998474121094" Gain="6" Index="1" Q="2.9399999999999999"/>
+    <Band Enabled="1" Freq="47.099998474121094" Gain="-1.7" Index="2" Q="25.859999999999999"/>
+    <Band Enabled="1" Freq="48" Gain="-5" Index="3" Q="1.5"/>
+    <Band Enabled="1" Freq="49.099998474121094" Gain="-1.5" Index="4" Q="26.82"/>
+    <Band Enabled="1" Freq="86.400001525878906" Gain="3" Index="5" Q="2.6200000000000001"/>
+    <Band Enabled="1" Freq="110" Gain="0" Index="6" Q="5"/>
+    <Band Enabled="1" Freq="145" Gain="0" Index="7" Q="6"/>
+    <Band Enabled="1" Freq="180" Gain="0" Index="8" Q="3"/>
+    <Band Enabled="1" Freq="99.212562561035156" Gain="0" Index="9" Q="1.21"/>
+   </Equalizer>
+   <Equalizer Class="pre_out" Enabled="1" High_Shelf="1" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="30" Gain="-10" Index="0" Q="2.98"/>
+    <Band Enabled="1" Freq="40.400001525878906" Gain="-1.4000000000000001" Index="1" Q="21.77"/>
+    <Band Enabled="1" Freq="45" Gain="-7" Index="2" Q="4.1600000000000001"/>
+    <Band Enabled="1" Freq="46" Gain="-1" Index="3" Q="9.8399999999999999"/>
+    <Band Enabled="1" Freq="51" Gain="-1" Index="4" Q="8.1500000000000004"/>
+    <Band Enabled="1" Freq="57" Gain="-6.5" Index="5" Q="3"/>
+    <Band Enabled="1" Freq="85" Gain="-3" Index="6" Q="4"/>
+    <Band Enabled="1" Freq="100" Gain="0" Index="7" Q="5.9100000000000001"/>
+    <Band Enabled="1" Freq="120" Gain="0" Index="8" Q="3.48"/>
+    <Band Enabled="1" Freq="99.212562561035156" Gain="0" Index="9" Q="0.70999999999999996"/>
+   </Equalizer>
+   <Equalizer Class="pre_out" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="30" Gain="-10" Index="0" Q="2.98"/>
+    <Band Enabled="1" Freq="40.400001525878906" Gain="-1.4000000000000001" Index="1" Q="21.77"/>
+    <Band Enabled="1" Freq="45" Gain="-7" Index="2" Q="4.1600000000000001"/>
+    <Band Enabled="1" Freq="46" Gain="-1" Index="3" Q="9.8399999999999999"/>
+    <Band Enabled="1" Freq="51" Gain="-1" Index="4" Q="8.1500000000000004"/>
+    <Band Enabled="1" Freq="57" Gain="-6.5" Index="5" Q="3"/>
+    <Band Enabled="1" Freq="85" Gain="-3" Index="6" Q="4"/>
+    <Band Enabled="1" Freq="99.212562561035156" Gain="0" Index="7" Q="0.70999999999999996"/>
+    <Band Enabled="1" Freq="100" Gain="0" Index="8" Q="5.9100000000000001"/>
+    <Band Enabled="1" Freq="120" Gain="0" Index="9" Q="3.48"/>
+   </Equalizer>
+   <Equalizer Class="spdif" Enabled="1" High_Shelf="0" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="0" Freq="0" Gain="0" Index="0" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="1" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="2" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="3" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="4" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="5" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="6" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="7" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="8" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="9" Q="0"/>
+   </Equalizer>
+   <Equalizer Class="spdif" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="0" Freq="0" Gain="0" Index="0" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="1" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="2" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="3" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="4" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="5" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="6" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="7" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="8" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="9" Q="0"/>
+   </Equalizer>
+  </Preset>
+  <Preset Preset_Id="3">
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="265" Gain="-3.5" Index="0" Q="4"/>
+    <Band Enabled="1" Freq="390" Gain="-9" Index="1" Q="3.5"/>
+    <Band Enabled="1" Freq="800" Gain="2" Index="2" Q="1.4000000000000001"/>
+    <Band Enabled="1" Freq="1830" Gain="-3.5" Index="3" Q="5"/>
+    <Band Enabled="1" Freq="2100" Gain="-5" Index="4" Q="3"/>
+    <Band Enabled="1" Freq="3150" Gain="-3" Index="5" Q="5"/>
+    <Band Enabled="1" Freq="4000" Gain="-3" Index="6" Q="5"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="7" Q="3"/>
+    <Band Enabled="1" Freq="11800" Gain="-2.5" Index="8" Q="3.8000000000000003"/>
+    <Band Enabled="1" Freq="3000" Gain="-9.5" Index="9" Q="0.25"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="100" Gain="0" Index="1" Q="5"/>
+    <Band Enabled="1" Freq="262" Gain="-8" Index="2" Q="2.5"/>
+    <Band Enabled="1" Freq="390" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="0" Linked="0" Local_Index="2" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="100" Gain="0" Index="1" Q="5"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="262" Gain="-8" Index="3" Q="2.5"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="3" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="265" Gain="-3.5" Index="0" Q="4"/>
+    <Band Enabled="1" Freq="390" Gain="-9" Index="1" Q="3.5"/>
+    <Band Enabled="1" Freq="800" Gain="2" Index="2" Q="1.4000000000000001"/>
+    <Band Enabled="1" Freq="1000" Gain="-3.5" Index="3" Q="5"/>
+    <Band Enabled="1" Freq="1600" Gain="-2.5" Index="4" Q="5"/>
+    <Band Enabled="1" Freq="1830" Gain="-3.5" Index="5" Q="5"/>
+    <Band Enabled="1" Freq="2100" Gain="-6" Index="6" Q="3"/>
+    <Band Enabled="1" Freq="4000" Gain="-3" Index="7" Q="5"/>
+    <Band Enabled="1" Freq="11800" Gain="-5.5" Index="8" Q="2.5"/>
+    <Band Enabled="1" Freq="3000" Gain="-5.5" Index="9" Q="0.25"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="4" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="20" Gain="-22" Index="0" Q="5.3500000000000005"/>
+    <Band Enabled="1" Freq="46.099998474121094" Gain="6" Index="1" Q="2.9399999999999999"/>
+    <Band Enabled="1" Freq="47.099998474121094" Gain="-1.7" Index="2" Q="25.859999999999999"/>
+    <Band Enabled="1" Freq="48" Gain="-5" Index="3" Q="1.5"/>
+    <Band Enabled="1" Freq="49.099998474121094" Gain="-1.5" Index="4" Q="26.82"/>
+    <Band Enabled="1" Freq="86.400001525878906" Gain="3" Index="5" Q="2.6200000000000001"/>
+    <Band Enabled="1" Freq="110" Gain="0" Index="6" Q="5"/>
+    <Band Enabled="1" Freq="145" Gain="0" Index="7" Q="6"/>
+    <Band Enabled="1" Freq="180" Gain="0" Index="8" Q="3"/>
+    <Band Enabled="1" Freq="99.212562561035156" Gain="0" Index="9" Q="1.21"/>
+   </Equalizer>
+   <Equalizer Class="pre_out" Enabled="1" High_Shelf="1" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="30" Gain="-10" Index="0" Q="2.98"/>
+    <Band Enabled="1" Freq="40.400001525878906" Gain="-1.4000000000000001" Index="1" Q="21.77"/>
+    <Band Enabled="1" Freq="45" Gain="-7" Index="2" Q="4.1600000000000001"/>
+    <Band Enabled="1" Freq="46" Gain="-1" Index="3" Q="9.8399999999999999"/>
+    <Band Enabled="1" Freq="51" Gain="-1" Index="4" Q="8.1500000000000004"/>
+    <Band Enabled="1" Freq="57" Gain="-6.5" Index="5" Q="3"/>
+    <Band Enabled="1" Freq="85" Gain="-3" Index="6" Q="4"/>
+    <Band Enabled="1" Freq="100" Gain="0" Index="7" Q="5.9100000000000001"/>
+    <Band Enabled="1" Freq="120" Gain="0" Index="8" Q="3.48"/>
+    <Band Enabled="1" Freq="99.212562561035156" Gain="0" Index="9" Q="0.70999999999999996"/>
+   </Equalizer>
+   <Equalizer Class="pre_out" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="30" Gain="-10" Index="0" Q="2.98"/>
+    <Band Enabled="1" Freq="40.400001525878906" Gain="-1.4000000000000001" Index="1" Q="21.77"/>
+    <Band Enabled="1" Freq="45" Gain="-7" Index="2" Q="4.1600000000000001"/>
+    <Band Enabled="1" Freq="46" Gain="-1" Index="3" Q="9.8399999999999999"/>
+    <Band Enabled="1" Freq="51" Gain="-1" Index="4" Q="8.1500000000000004"/>
+    <Band Enabled="1" Freq="57" Gain="-6.5" Index="5" Q="3"/>
+    <Band Enabled="1" Freq="85" Gain="-3" Index="6" Q="4"/>
+    <Band Enabled="1" Freq="99.212562561035156" Gain="0" Index="7" Q="0.70999999999999996"/>
+    <Band Enabled="1" Freq="100" Gain="0" Index="8" Q="5.9100000000000001"/>
+    <Band Enabled="1" Freq="120" Gain="0" Index="9" Q="3.48"/>
+   </Equalizer>
+   <Equalizer Class="spdif" Enabled="1" High_Shelf="0" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="0" Freq="0" Gain="0" Index="0" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="1" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="2" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="3" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="4" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="5" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="6" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="7" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="8" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="9" Q="0"/>
+   </Equalizer>
+   <Equalizer Class="spdif" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="0" Freq="0" Gain="0" Index="0" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="1" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="2" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="3" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="4" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="5" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="6" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="7" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="8" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="9" Q="0"/>
+   </Equalizer>
+  </Preset>
+  <Preset Preset_Id="4">
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="241" Gain="-7.9000000000000004" Index="0" Q="1.21"/>
+    <Band Enabled="1" Freq="378" Gain="-7" Index="1" Q="1.6000000000000001"/>
+    <Band Enabled="1" Freq="752" Gain="-2.7000000000000002" Index="2" Q="3.6800000000000002"/>
+    <Band Enabled="1" Freq="1850" Gain="-3.1000000000000001" Index="3" Q="3.6000000000000001"/>
+    <Band Enabled="1" Freq="2241" Gain="-4.5" Index="4" Q="3.3200000000000003"/>
+    <Band Enabled="1" Freq="3497" Gain="-4" Index="5" Q="1.8300000000000001"/>
+    <Band Enabled="1" Freq="10787" Gain="-3.8000000000000003" Index="6" Q="1.45"/>
+    <Band Enabled="1" Freq="16400" Gain="-7.5" Index="7" Q="1.1000000000000001"/>
+    <Band Enabled="1" Freq="19284" Gain="-9.9000000000000004" Index="8" Q="0.51000000000000001"/>
+    <Band Enabled="1" Freq="3309" Gain="-3.8000000000000003" Index="9" Q="0.70999999999999996"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="1" Trim="0">
+    <Band Enabled="1" Freq="106" Gain="-3" Index="0" Q="0.70000000000000007"/>
+    <Band Enabled="1" Freq="54" Gain="-4.5" Index="1" Q="2"/>
+    <Band Enabled="1" Freq="75" Gain="-2" Index="2" Q="0.89000000000000001"/>
+    <Band Enabled="1" Freq="109" Gain="-5" Index="3" Q="1.51"/>
+    <Band Enabled="1" Freq="176" Gain="-6.5" Index="4" Q="2.3900000000000001"/>
+    <Band Enabled="1" Freq="290" Gain="-4" Index="5" Q="3.9700000000000002"/>
+    <Band Enabled="1" Freq="338" Gain="-2.5" Index="6" Q="3.6800000000000002"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="2" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="53" Gain="-6" Index="0" Q="2.5699999999999998"/>
+    <Band Enabled="1" Freq="63" Gain="-3" Index="1" Q="1.6799999999999999"/>
+    <Band Enabled="1" Freq="85" Gain="2" Index="2" Q="1.5600000000000001"/>
+    <Band Enabled="1" Freq="111" Gain="-1.5" Index="3" Q="4.6100000000000003"/>
+    <Band Enabled="1" Freq="112" Gain="-6" Index="4" Q="3.0600000000000001"/>
+    <Band Enabled="1" Freq="134" Gain="-5.5" Index="5" Q="3"/>
+    <Band Enabled="1" Freq="286" Gain="-5.5" Index="6" Q="2"/>
+    <Band Enabled="1" Freq="290" Gain="-6" Index="7" Q="2"/>
+    <Band Enabled="1" Freq="356" Gain="-8" Index="8" Q="1.5700000000000001"/>
+    <Band Enabled="1" Freq="212" Gain="-4.5" Index="9" Q="0.70999999999999996"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="3" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="272" Gain="-7" Index="0" Q="0.85999999999999999"/>
+    <Band Enabled="1" Freq="454" Gain="-4" Index="1" Q="1.1899999999999999"/>
+    <Band Enabled="1" Freq="682" Gain="-1.9000000000000001" Index="2" Q="2.1499999999999999"/>
+    <Band Enabled="1" Freq="1678" Gain="-2.7000000000000002" Index="3" Q="3.6800000000000002"/>
+    <Band Enabled="1" Freq="2108" Gain="-2.8000000000000003" Index="4" Q="3.6600000000000001"/>
+    <Band Enabled="1" Freq="4253" Gain="-5.7000000000000002" Index="5" Q="1.01"/>
+    <Band Enabled="1" Freq="11245" Gain="-5.2999999999999998" Index="6" Q="1.7"/>
+    <Band Enabled="1" Freq="16645" Gain="-9.5999999999999996" Index="7" Q="0.81000000000000005"/>
+    <Band Enabled="1" Freq="19369" Gain="-9" Index="8" Q="0.52000000000000002"/>
+    <Band Enabled="1" Freq="3562" Gain="-2.7000000000000002" Index="9" Q="0.70999999999999996"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="0" Linked="0" Local_Index="4" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="31.25" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="1" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="125" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="pre_out" Enabled="1" High_Shelf="0" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="21" Gain="-8.5999999999999996" Index="0" Q="1.1000000000000001"/>
+    <Band Enabled="1" Freq="30" Gain="-10" Index="1" Q="2.98"/>
+    <Band Enabled="1" Freq="34" Gain="-4.2999999999999998" Index="2" Q="2.0300000000000002"/>
+    <Band Enabled="1" Freq="40.400001525878906" Gain="-1.4000000000000001" Index="3" Q="21.77"/>
+    <Band Enabled="1" Freq="45" Gain="-7" Index="4" Q="4.1600000000000001"/>
+    <Band Enabled="1" Freq="46" Gain="-1" Index="5" Q="9.8399999999999999"/>
+    <Band Enabled="1" Freq="51" Gain="-1" Index="6" Q="8.1500000000000004"/>
+    <Band Enabled="1" Freq="57" Gain="-6.5" Index="7" Q="3"/>
+    <Band Enabled="1" Freq="85" Gain="-3" Index="8" Q="4"/>
+    <Band Enabled="1" Freq="133" Gain="-1" Index="9" Q="4.0600000000000005"/>
+   </Equalizer>
+   <Equalizer Class="pre_out" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="31.25" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="1" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="125" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="spdif" Enabled="1" High_Shelf="0" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="0" Freq="0" Gain="0" Index="0" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="1" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="2" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="3" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="4" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="5" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="6" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="7" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="8" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="9" Q="0"/>
+   </Equalizer>
+   <Equalizer Class="spdif" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="0" Freq="0" Gain="0" Index="0" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="1" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="2" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="3" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="4" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="5" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="6" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="7" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="8" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="9" Q="0"/>
+   </Equalizer>
+  </Preset>
+  <Preset Preset_Id="5">
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="241" Gain="-7.9000000000000004" Index="0" Q="1.21"/>
+    <Band Enabled="1" Freq="378" Gain="-7" Index="1" Q="1.6000000000000001"/>
+    <Band Enabled="1" Freq="752" Gain="-2.7000000000000002" Index="2" Q="3.6800000000000002"/>
+    <Band Enabled="1" Freq="1850" Gain="-3.1000000000000001" Index="3" Q="3.6000000000000001"/>
+    <Band Enabled="1" Freq="2241" Gain="-4.5" Index="4" Q="3.3200000000000003"/>
+    <Band Enabled="1" Freq="3497" Gain="-4" Index="5" Q="1.8300000000000001"/>
+    <Band Enabled="1" Freq="10787" Gain="-3.8000000000000003" Index="6" Q="1.45"/>
+    <Band Enabled="1" Freq="16400" Gain="-7.5" Index="7" Q="1.1000000000000001"/>
+    <Band Enabled="1" Freq="19284" Gain="-9.9000000000000004" Index="8" Q="0.51000000000000001"/>
+    <Band Enabled="1" Freq="3309" Gain="-3.8000000000000003" Index="9" Q="0.70999999999999996"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="1" Trim="0">
+    <Band Enabled="1" Freq="106" Gain="-3" Index="0" Q="0.70000000000000007"/>
+    <Band Enabled="1" Freq="54" Gain="-4.5" Index="1" Q="2"/>
+    <Band Enabled="1" Freq="75" Gain="-2" Index="2" Q="0.89000000000000001"/>
+    <Band Enabled="1" Freq="109" Gain="-5" Index="3" Q="1.51"/>
+    <Band Enabled="1" Freq="176" Gain="-6.5" Index="4" Q="2.3900000000000001"/>
+    <Band Enabled="1" Freq="290" Gain="-4" Index="5" Q="3.9700000000000002"/>
+    <Band Enabled="1" Freq="338" Gain="-2.5" Index="6" Q="3.6800000000000002"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="2" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="53" Gain="-6" Index="0" Q="2.5699999999999998"/>
+    <Band Enabled="1" Freq="63" Gain="-3" Index="1" Q="1.6799999999999999"/>
+    <Band Enabled="1" Freq="85" Gain="2" Index="2" Q="1.5600000000000001"/>
+    <Band Enabled="1" Freq="111" Gain="-1.5" Index="3" Q="4.6100000000000003"/>
+    <Band Enabled="1" Freq="112" Gain="-6" Index="4" Q="3.0600000000000001"/>
+    <Band Enabled="1" Freq="134" Gain="-5.5" Index="5" Q="3"/>
+    <Band Enabled="1" Freq="286" Gain="-5.5" Index="6" Q="2"/>
+    <Band Enabled="1" Freq="290" Gain="-6" Index="7" Q="2"/>
+    <Band Enabled="1" Freq="356" Gain="-8" Index="8" Q="1.5700000000000001"/>
+    <Band Enabled="1" Freq="212" Gain="-4.5" Index="9" Q="0.70999999999999996"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="1" Linked="0" Local_Index="3" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="272" Gain="-7" Index="0" Q="0.85999999999999999"/>
+    <Band Enabled="1" Freq="454" Gain="-4" Index="1" Q="1.1899999999999999"/>
+    <Band Enabled="1" Freq="682" Gain="-1.9000000000000001" Index="2" Q="2.1499999999999999"/>
+    <Band Enabled="1" Freq="1678" Gain="-2.7000000000000002" Index="3" Q="3.6800000000000002"/>
+    <Band Enabled="1" Freq="2108" Gain="-2.8000000000000003" Index="4" Q="3.6600000000000001"/>
+    <Band Enabled="1" Freq="4253" Gain="-5.7000000000000002" Index="5" Q="1.01"/>
+    <Band Enabled="1" Freq="11245" Gain="-5.2999999999999998" Index="6" Q="1.7"/>
+    <Band Enabled="1" Freq="16645" Gain="-9.5999999999999996" Index="7" Q="0.81000000000000005"/>
+    <Band Enabled="1" Freq="19369" Gain="-9" Index="8" Q="0.52000000000000002"/>
+    <Band Enabled="1" Freq="3562" Gain="-2.7000000000000002" Index="9" Q="0.70999999999999996"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="1" High_Shelf="0" Linked="0" Local_Index="4" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="31.25" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="1" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="125" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="pre_out" Enabled="1" High_Shelf="0" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="21" Gain="-8.5999999999999996" Index="0" Q="1.1000000000000001"/>
+    <Band Enabled="1" Freq="30" Gain="-10" Index="1" Q="2.98"/>
+    <Band Enabled="1" Freq="34" Gain="-4.2999999999999998" Index="2" Q="2.0300000000000002"/>
+    <Band Enabled="1" Freq="40.400001525878906" Gain="-1.4000000000000001" Index="3" Q="21.77"/>
+    <Band Enabled="1" Freq="45" Gain="-7" Index="4" Q="4.1600000000000001"/>
+    <Band Enabled="1" Freq="46" Gain="-1" Index="5" Q="9.8399999999999999"/>
+    <Band Enabled="1" Freq="51" Gain="-1" Index="6" Q="8.1500000000000004"/>
+    <Band Enabled="1" Freq="57" Gain="-6.5" Index="7" Q="3"/>
+    <Band Enabled="1" Freq="85" Gain="-3" Index="8" Q="4"/>
+    <Band Enabled="1" Freq="133" Gain="-1" Index="9" Q="4.0600000000000005"/>
+   </Equalizer>
+   <Equalizer Class="pre_out" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="31.25" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="1" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="125" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="spdif" Enabled="1" High_Shelf="0" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="0" Freq="0" Gain="0" Index="0" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="1" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="2" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="3" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="4" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="5" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="6" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="7" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="8" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="9" Q="0"/>
+   </Equalizer>
+   <Equalizer Class="spdif" Enabled="1" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="0" Freq="0" Gain="0" Index="0" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="1" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="2" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="3" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="4" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="5" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="6" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="7" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="8" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="9" Q="0"/>
+   </Equalizer>
+  </Preset>
+  <Preset Preset_Id="4294967295">
+   <Equalizer Class="analog" Enabled="0" High_Shelf="0" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="31.25" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="1" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="125" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="0" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="31.25" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="1" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="125" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="0" High_Shelf="0" Linked="0" Local_Index="2" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="31.25" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="1" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="125" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="0" High_Shelf="0" Linked="0" Local_Index="3" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="31.25" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="1" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="125" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="analog" Enabled="0" High_Shelf="0" Linked="0" Local_Index="4" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="31.25" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="1" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="125" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="pre_out" Enabled="1" High_Shelf="0" Linked="1" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="31.25" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="1" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="125" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="pre_out" Enabled="1" High_Shelf="0" Linked="1" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="1" Freq="31.25" Gain="0" Index="0" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="62.5" Gain="0" Index="1" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="125" Gain="0" Index="2" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="250" Gain="0" Index="3" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="500" Gain="0" Index="4" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="1000" Gain="0" Index="5" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="2000" Gain="0" Index="6" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="4000" Gain="0" Index="7" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="8000" Gain="0" Index="8" Q="1.4099999999999999"/>
+    <Band Enabled="1" Freq="16000" Gain="0" Index="9" Q="1.4099999999999999"/>
+   </Equalizer>
+   <Equalizer Class="spdif" Enabled="0" High_Shelf="0" Linked="0" Local_Index="0" Low_Shelf="0" Trim="0">
+    <Band Enabled="0" Freq="0" Gain="0" Index="0" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="1" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="2" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="3" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="4" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="5" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="6" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="7" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="8" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="9" Q="0"/>
+   </Equalizer>
+   <Equalizer Class="spdif" Enabled="0" High_Shelf="0" Linked="0" Local_Index="1" Low_Shelf="0" Trim="0">
+    <Band Enabled="0" Freq="0" Gain="0" Index="0" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="1" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="2" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="3" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="4" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="5" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="6" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="7" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="8" Q="0"/>
+    <Band Enabled="0" Freq="0" Gain="0" Index="9" Q="0"/>
+   </Equalizer>
+  </Preset>
+ </Equalizers>
+ <Standalone_Data Pd="" User_Level="advanced" network_mode="0" offset_mode="0" signal_mode="1"/>
+ <Mixers>
+  <Mixer Class="analog" Local_Index="0">
+   <Inputs>
+    <Input Class="normal" Local_Index="1">
+     <Settings Level="0" Preset_Id="4" Summing="1"/>
+    </Input>
+    <Input Class="spdif" Local_Index="1">
+     <Settings Level="0" Preset_Id="0" Summing="1"/>
+     <Settings Level="0" Preset_Id="1" Summing="1"/>
+     <Settings Level="0" Preset_Id="2" Summing="1"/>
+     <Settings Level="0" Preset_Id="3" Summing="1"/>
+     <Settings Level="0" Preset_Id="5" Summing="1"/>
+    </Input>
+   </Inputs>
+   <Outputs>
+    <Output Class="analog" Local_Index="0">
+     <Settings Preset_Id="0"/>
+     <Settings Preset_Id="1"/>
+     <Settings Preset_Id="2"/>
+     <Settings Preset_Id="3"/>
+     <Settings Preset_Id="4"/>
+     <Settings Preset_Id="5"/>
+    </Output>
+   </Outputs>
+  </Mixer>
+  <Mixer Class="analog" Local_Index="1">
+   <Inputs>
+    <Input Class="normal" Local_Index="1">
+     <Settings Level="0" Preset_Id="4" Summing="1"/>
+    </Input>
+    <Input Class="spdif" Local_Index="1">
+     <Settings Level="0" Preset_Id="0" Summing="1"/>
+     <Settings Level="0" Preset_Id="1" Summing="1"/>
+     <Settings Level="0" Preset_Id="2" Summing="1"/>
+     <Settings Level="0" Preset_Id="3" Summing="1"/>
+     <Settings Level="0" Preset_Id="5" Summing="1"/>
+    </Input>
+   </Inputs>
+   <Outputs>
+    <Output Class="analog" Local_Index="1">
+     <Settings Preset_Id="0"/>
+     <Settings Preset_Id="1"/>
+     <Settings Preset_Id="2"/>
+     <Settings Preset_Id="3"/>
+     <Settings Preset_Id="4"/>
+     <Settings Preset_Id="5"/>
+    </Output>
+   </Outputs>
+  </Mixer>
+  <Mixer Class="analog" Local_Index="2">
+   <Inputs>
+    <Input Class="normal" Local_Index="0">
+     <Settings Level="0" Preset_Id="4" Summing="1"/>
+    </Input>
+    <Input Class="spdif" Local_Index="0">
+     <Settings Level="0" Preset_Id="0" Summing="1"/>
+     <Settings Level="0" Preset_Id="1" Summing="1"/>
+     <Settings Level="0" Preset_Id="2" Summing="1"/>
+     <Settings Level="0" Preset_Id="3" Summing="1"/>
+     <Settings Level="0" Preset_Id="5" Summing="1"/>
+    </Input>
+   </Inputs>
+   <Outputs>
+    <Output Class="analog" Local_Index="2">
+     <Settings Preset_Id="0"/>
+     <Settings Preset_Id="1"/>
+     <Settings Preset_Id="2"/>
+     <Settings Preset_Id="3"/>
+     <Settings Preset_Id="4"/>
+     <Settings Preset_Id="5"/>
+    </Output>
+   </Outputs>
+  </Mixer>
+  <Mixer Class="analog" Local_Index="3">
+   <Inputs>
+    <Input Class="normal" Local_Index="0">
+     <Settings Level="0" Preset_Id="4" Summing="1"/>
+    </Input>
+    <Input Class="spdif" Local_Index="0">
+     <Settings Level="0" Preset_Id="0" Summing="1"/>
+     <Settings Level="0" Preset_Id="1" Summing="1"/>
+     <Settings Level="0" Preset_Id="2" Summing="1"/>
+     <Settings Level="0" Preset_Id="3" Summing="1"/>
+     <Settings Level="0" Preset_Id="5" Summing="1"/>
+    </Input>
+   </Inputs>
+   <Outputs>
+    <Output Class="analog" Local_Index="3">
+     <Settings Preset_Id="0"/>
+     <Settings Preset_Id="1"/>
+     <Settings Preset_Id="2"/>
+     <Settings Preset_Id="3"/>
+     <Settings Preset_Id="4"/>
+     <Settings Preset_Id="5"/>
+    </Output>
+   </Outputs>
+  </Mixer>
+  <Mixer Class="analog" Local_Index="4">
+   <Inputs>
+    <Input Class="spdif" Local_Index="0">
+     <Settings Level="-6.0200000000000005" Preset_Id="0" Summing="1"/>
+    </Input>
+    <Input Class="spdif" Local_Index="1">
+     <Settings Level="-6.0200000000000005" Preset_Id="0" Summing="1"/>
+    </Input>
+   </Inputs>
+   <Outputs>
+    <Output Class="analog" Local_Index="4">
+     <Settings Preset_Id="0"/>
+     <Settings Preset_Id="1"/>
+     <Settings Preset_Id="2"/>
+     <Settings Preset_Id="3"/>
+    </Output>
+   </Outputs>
+  </Mixer>
+  <Mixer Class="pre_out" Local_Index="0">
+   <Inputs>
+    <Input Class="normal" Local_Index="0">
+     <Settings Level="-6.0200000000000005" Preset_Id="4" Summing="1"/>
+    </Input>
+    <Input Class="normal" Local_Index="1">
+     <Settings Level="-6.0200000000000005" Preset_Id="4" Summing="1"/>
+    </Input>
+    <Input Class="spdif" Local_Index="0">
+     <Settings Level="-6.0200000000000005" Preset_Id="0" Summing="1"/>
+     <Settings Level="-6.0200000000000005" Preset_Id="1" Summing="1"/>
+     <Settings Level="-6.0200000000000005" Preset_Id="2" Summing="1"/>
+     <Settings Level="-6.0200000000000005" Preset_Id="3" Summing="1"/>
+     <Settings Level="-6.0200000000000005" Preset_Id="5" Summing="1"/>
+    </Input>
+    <Input Class="spdif" Local_Index="1">
+     <Settings Level="-6.0200000000000005" Preset_Id="0" Summing="1"/>
+     <Settings Level="-6.0200000000000005" Preset_Id="1" Summing="1"/>
+     <Settings Level="-6.0200000000000005" Preset_Id="2" Summing="1"/>
+     <Settings Level="-6.0200000000000005" Preset_Id="3" Summing="1"/>
+     <Settings Level="-6.0200000000000005" Preset_Id="5" Summing="1"/>
+    </Input>
+   </Inputs>
+   <Outputs>
+    <Output Class="pre_out" Local_Index="0">
+     <Settings Preset_Id="0"/>
+     <Settings Preset_Id="1"/>
+     <Settings Preset_Id="2"/>
+     <Settings Preset_Id="3"/>
+     <Settings Preset_Id="4"/>
+     <Settings Preset_Id="5"/>
+     <Settings Preset_Id="4294967295"/>
+    </Output>
+   </Outputs>
+  </Mixer>
+  <Mixer Class="pre_out" Local_Index="1">
+   <Inputs/>
+   <Outputs>
+    <Output Class="pre_out" Local_Index="1">
+     <Settings Preset_Id="0"/>
+     <Settings Preset_Id="1"/>
+     <Settings Preset_Id="2"/>
+     <Settings Preset_Id="3"/>
+     <Settings Preset_Id="4"/>
+     <Settings Preset_Id="5"/>
+     <Settings Preset_Id="4294967295"/>
+    </Output>
+   </Outputs>
+  </Mixer>
+  <Mixer Class="spdif" Local_Index="0">
+   <Inputs/>
+   <Outputs>
+    <Output Class="spdif" Local_Index="0">
+     <Settings Preset_Id="0"/>
+     <Settings Preset_Id="1"/>
+     <Settings Preset_Id="2"/>
+     <Settings Preset_Id="3"/>
+     <Settings Preset_Id="4"/>
+     <Settings Preset_Id="5"/>
+    </Output>
+   </Outputs>
+  </Mixer>
+  <Mixer Class="spdif" Local_Index="1">
+   <Inputs/>
+   <Outputs>
+    <Output Class="spdif" Local_Index="1">
+     <Settings Preset_Id="0"/>
+     <Settings Preset_Id="1"/>
+     <Settings Preset_Id="2"/>
+     <Settings Preset_Id="3"/>
+     <Settings Preset_Id="4"/>
+     <Settings Preset_Id="5"/>
+    </Output>
+   </Outputs>
+  </Mixer>
+ </Mixers>
+</VXAllData>
